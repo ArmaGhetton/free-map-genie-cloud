@@ -1,0 +1,155 @@
+# Changelog
+
+**English** · [Русский](CHANGELOG.ru.md)
+
+All notable changes to this fork are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+Versions before 3.0.25 were released upstream. They are summarised below so the
+history stays readable here; the authoritative notes for those releases live in
+[Vata74/free-map-genie-cloud releases](https://github.com/Vata74/free-map-genie-cloud/releases).
+
+## [Unreleased]
+
+## [3.0.25] - 2026-12-12
+
+### Added
+
+- Anonymous end-to-end smoke suite (`e2e/tests/anonymous.spec.ts`) that needs no
+  MapGenie account: map boot, Pro marker recovery, popup connection, and no
+  extension boot errors.
+- `ci.yml` (push and pull request) and `release.yml` (on a `v*` tag), neither of
+  which requires repository secrets.
+- Russian README and changelog.
+
+### Changed
+
+- End-to-end tests run headed (`xvfb-run` in CI). Headless Chromium gets a Fastly
+  "Client Challenge" page instead of mapgenie.io, which made every run look like
+  a broken extension.
+- Removed the Playwright network cache from the e2e fixtures. Replaying
+  mapgenie.io through it triggered the same challenge, or produced a document
+  whose map script never booted.
+- Suites that sign in (`features`, `migration`, `cloud-sync`) skip themselves
+  when `MG_EMAIL` / `MG_PASSWORD` are absent instead of failing.
+- Cloud backup is off by default in this fork: the Firebase web config is not
+  committed, see the README for using your own project.
+
+### Fixed
+
+- Saved progress, marks and the request interceptor no longer depend on a hard
+  5 second budget. A slow cold start (IndexedDB open, migration, backend iframe)
+  used to leave the client logged out, so marks went to MapGenie's free account
+  and the map showed 0 found locations.
+- The client logs in synchronously from `window.user` before any service round
+  trip, and logs in again before installing the interceptor if it still has no
+  key.
+- Progress that arrives after the map has booted is applied when it arrives
+  instead of being discarded.
+- The account profile is saved with per-step retries, so one failed call can no
+  longer leave the popup showing "User not logged in."
+- The backend service no longer waits for the mapgenie.io `<body>` inside the
+  hidden provider iframe before it can answer.
+- Map settings wait as long as a cold boot needs for `mapManager`, `store` and
+  `game` instead of timing out at 10 seconds.
+
+## [3.0.24] - 2026-11-29
+
+### Fixed
+
+- Google sign-in on Firefox now finishes after the Google window closes; the
+  account appears the next time the popup is opened.
+
+## [3.0.23] - 2026-11-06
+
+### Fixed
+
+- Email/password sign-in on Firefox failed with `auth/network-request-failed`
+  (the SDK calls `fetch` without `window` as its receiver there).
+- Google sign-in on Firefox was blocked without the `identity` permission.
+
+## [3.0.22] - 2026-11-03
+
+### Fixed
+
+- Pro maps show their markers again (Reserve, Lighthouse, Streets, Ground Zero,
+  Icebreaker). MapGenie strips premium markers from its own API, so the rows are
+  now recovered from the public IGN wikimaps GraphQL API.
+- The same recovery works on Firefox by fetching the markers from the page
+  context and passing them to the map.
+
+## [3.0.21] - 2026-11-02
+
+### Changed
+
+- Pro maps open normally and show a notice when MapGenie withholds their
+  markers, instead of reporting a crash. Saved progress is left untouched.
+
+## [3.0.20] - 2026-10-29
+
+### Added
+
+- Guide checklists track more than 100 items, and the checks survive a reload.
+
+### Fixed
+
+- Pro maps load all their markers again after MapGenie's own map request began
+  overwriting them.
+- Saved progress is restored when markers arrive late, and each map only shows
+  its own marks.
+
+## [3.0.19] - 2026-10-28
+
+### Fixed
+
+- Pro map links work from a map page instead of redirecting to the upgrade page.
+
+### Noted
+
+- MapGenie stopped sending Pro map markers to free accounts.
+
+## [3.0.18] - 2026-10-27
+
+### Fixed
+
+- Pro maps load again after MapGenie changed how it serves map data.
+
+## [3.0.17] - 2026-10-27
+
+### Added
+
+- Show Notes on Load option in the map settings, off by default and saved per
+  game.
+
+### Fixed
+
+- The account profile shows up in the popup sooner after a map page opens.
+
+## [3.0.16] - 2026-10-27
+
+### Fixed
+
+- Import from MapGenie account works again for marks, notes and tracked
+  categories.
+- The real account name is shown in the popup.
+
+## [3.0.15] - 2026-10-27
+
+### Fixed
+
+- The popup recognises the signed-in account instead of showing
+  "User not logged in."
+
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...HEAD
+[3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25
+[3.0.24]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.24-cloud
+[3.0.23]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.23-cloud
+[3.0.22]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.22-cloud
+[3.0.21]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.21-cloud
+[3.0.20]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.20-cloud
+[3.0.19]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.19-cloud
+[3.0.18]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.18-cloud
+[3.0.17]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.17-cloud
+[3.0.16]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.16-cloud
+[3.0.15]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.15-cloud

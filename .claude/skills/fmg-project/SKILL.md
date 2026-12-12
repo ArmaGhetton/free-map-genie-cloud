@@ -16,6 +16,7 @@ Remotes: `fork` is `Vata74/free-map-genie-cloud` (ours), `nr2bj` is upstream. Th
 - GitHub issue comments are short and non-technical. Fix things properly instead of documenting a partial fix.
 - Releases always use the format in the `fmg-release` skill.
 - Do not publish a release or push without the user asking for it.
+- Documentation is bilingual: `README.md` / `CHANGELOG.md` in English and `README.ru.md` / `CHANGELOG.ru.md` in Russian, with the language switcher line at the top. A user-visible change updates all four files in the same commit, and the changelog entry goes under `[Unreleased]` until it ships.
 
 ## Commands
 

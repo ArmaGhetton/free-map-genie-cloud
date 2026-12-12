@@ -1,5 +1,7 @@
 # Free Map Genie Cloud (maintained fork)
 
+**English** · [Русский](README.ru.md)
+
 [![CI](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml)
 
 Browser extension that unlocks MapGenie Pro features for free, with an optional
@@ -53,7 +55,7 @@ surviving a reload, and the popup recognising the account.
 
 1. Download `fmg-<version>-chrome.zip` (Chrome, Edge, Brave, Kiwi) or
    `fmg-<version>-firefox.xpi` (Firefox) from
-   [Releases](../../releases).
+   [Releases](../../releases). See [CHANGELOG.md](CHANGELOG.md) for what changed.
 2. **Chrome/Edge/Brave:** unzip it into a permanent folder and load it as an
    unpacked extension:
    `chrome://extensions` → enable **Developer mode** → **Load unpacked**.
@@ -85,7 +87,7 @@ Firebase project:
 4. **Project settings → General → Your apps** → add a Web app, then copy the
    config values.
 5. Copy `.env.example` to `.env` and fill in the values.
-6. `npm run build`.
+6. `yarn build`.
 
 Cloud backup is a convenience, not a backup strategy: an anonymous account is
 tied to the browser storage it lives in. If you clear site data, link a real
@@ -93,13 +95,15 @@ account first, or export from the **Data** tab.
 
 ## Build
 
-Node 20 is what CI uses; Node 22+ works locally.
+Node 22 is what CI uses; Node 24 works locally (`yarn install --ignore-engines`,
+because `playwright-webextext` still declares Node 20).
 
 ```powershell
-npm install --legacy-peer-deps
-npm run build          # Chrome, .output/chrome-mv3
-npm run build:firefox  # Firefox, .output/firefox-mv3
-npm run compile        # typecheck
+corepack enable
+yarn install
+yarn build          # Chrome, .output/chrome-mv3
+yarn build:firefox  # Firefox, .output/firefox-mv3
+yarn compile        # typecheck
 node --test tests/*.test.mjs
 ```
 
@@ -107,7 +111,7 @@ End-to-end tests run against the real MapGenie site. The anonymous smoke suite
 needs no account:
 
 ```powershell
-npm run build
+yarn build
 npx playwright test --project=chromium --headed e2e/tests/anonymous.spec.ts
 ```
 
