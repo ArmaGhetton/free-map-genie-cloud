@@ -92,7 +92,10 @@ class BackgroundService {
     authUrl.searchParams.set("response_type", "token");
     authUrl.searchParams.set("redirect_uri", redirectUri);
     authUrl.searchParams.set("scope", DRIVE_SCOPE);
-    authUrl.searchParams.set("include_granted_scopes", "true");
+    // Not incremental: ask for exactly this set every time. With incremental
+    // auth Google can answer a previously granted (smaller) set, which is how
+    // a token without drive.file showed up and every Drive call failed 403.
+    authUrl.searchParams.set("include_granted_scopes", "false");
     // `consent` shows the screen and grants the current scopes; `none` asks
     // silently and fails cleanly when interaction is needed.
     authUrl.searchParams.set("prompt", interactive ? "consent" : "none");
@@ -127,7 +130,40 @@ class BackgroundService {
       throw new Error("Google sign-in did not return an access token.");
     }
 
+    // Google can hand back a token that simply does not carry the Drive scope
+    // (for example when the scope is not listed under Data Access in the
+    // Cloud project). Without this check the failure shows up later as a
+    // confusing 403 from the Drive API.
+    await this.assertDriveScope(accessToken);
+
     return accessToken;
+  }
+
+  private async assertDriveScope(accessToken: string): Promise<void> {
+    try {
+      const response = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(
+          accessToken
+        )}`
+      );
+      if (!response.ok) return;
+
+      const payload = (await response.json()) as { scope?: string };
+      if (!payload.scope) return;
+      if (payload.scope.includes("auth/drive.file")) return;
+
+      throw new Error(
+        `Google did not grant Drive access (granted: ${payload.scope}). ` +
+          "Add https://www.googleapis.com/auth/drive.file under Data Access " +
+          "in the Google Cloud project, then connect again."
+      );
+    } catch (error) {
+      if (error instanceof Error && /did not grant Drive access/.test(error.message)) {
+        throw error;
+      }
+      // A failed check must not block a token that may be fine.
+      logger.debug("Could not verify the Google token scope.", error);
+    }
   }
 }
 

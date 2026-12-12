@@ -106,8 +106,10 @@ IndexedDB расширения (`fmg:database`). Для повседневног
 расширение видит лишь созданный им файл.
 
 Если хотите свой проект Google Cloud — замените `BUILT_IN_CLIENT_ID` в
-`src/common/google/drive.ts` на свой client id, включите **Google Drive API**
-и добавьте к клиенту типа *Web application* такой **Authorized redirect URI**:
+`src/common/google/drive.ts` на свой client id, включите **Google Drive API**,
+добавьте `https://www.googleapis.com/auth/drive.file` в **Data Access** (Google
+Auth Platform → Data Access → Add or remove scopes) и добавьте к клиенту типа
+*Web application* такой **Authorized redirect URI**:
 
 ```
 https://<extension-id>.chromiumapp.org/
@@ -115,6 +117,10 @@ https://<extension-id>.chromiumapp.org/
 
 (ID закреплён `manifest.key` в `wxt.config.ts`; в Firefox —
 `https://<sha1 от gecko id>.extensions.allizom.org/` без слэша).
+
+Шаг с Data Access важен: если scope там не указан, Google спокойно вернёт токен
+без него, и первый же запрос к Диску упадёт с
+`403 insufficient authentication scopes`.
 
 После подключения вкладка показывает аккаунт, **последнее сохранение**,
 **последнюю проверку** и **время копии в облаке**, а также три кнопки:

@@ -43,6 +43,9 @@ const failure = (error: unknown, fallback: MessageKey): string => {
   if (/cancelled|denied|canceled/i.test(text)) {
     return t("cloud.googleCancelled");
   }
+  if (/did not grant Drive access|driveScopeMissing/i.test(text)) {
+    return t("cloud.driveScopeMissing");
+  }
   if (/session expired/i.test(text)) {
     return t("cloud.sessionExpired");
   }

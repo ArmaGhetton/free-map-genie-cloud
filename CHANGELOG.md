@@ -12,6 +12,18 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-12
+
+### Fixed
+
+- Google could hand back a token without the `drive.file` scope (incremental
+  consent reused an older, narrower grant), so the first Drive call failed with
+  `403 insufficient authentication scopes`. The request now asks for exactly
+  this scope, and the token is verified right after sign-in with a message that
+  points at the **Data Access** page instead of a raw 403.
+
+- The READMEs explain that scope registration step.
+
 ## [4.0.0] - 2026-12-12
 
 ### Changed
@@ -236,7 +248,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...HEAD
+[4.0.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0

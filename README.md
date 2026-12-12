@@ -109,7 +109,9 @@ only see the file it created.
 
 To run your own Google Cloud project instead, replace `BUILT_IN_CLIENT_ID` in
 `src/common/google/drive.ts` with your client id, enable **Google Drive API**,
-and add this **Authorized redirect URI** to a *Web application* client:
+add `https://www.googleapis.com/auth/drive.file` under **Data Access** (Google
+Auth Platform → Data Access → Add or remove scopes), and add this **Authorized
+redirect URI** to a *Web application* client:
 
 ```
 https://<extension-id>.chromiumapp.org/
@@ -117,6 +119,10 @@ https://<extension-id>.chromiumapp.org/
 
 (the ID is pinned by `manifest.key` in `wxt.config.ts`; Firefox uses
 `https://<sha1 of the gecko id>.extensions.allizom.org/` without the slash).
+
+The Data Access step matters: without that scope listed, Google happily returns
+a token that does not include it, and the first Drive call fails with
+`403 insufficient authentication scopes`.
 
 Once connected, the tab shows the account, **last saved**, **last checked** and
 the **cloud copy** time, with three buttons:

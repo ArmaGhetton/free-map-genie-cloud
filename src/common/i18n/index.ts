@@ -120,6 +120,8 @@ const en = {
   "cloud.saveFailed": "Failed to save to the cloud",
   "cloud.loadFailed": "Failed to load from the cloud",
   "cloud.checkFailed": "Failed to check the cloud",
+  "cloud.driveScopeMissing":
+    "Google did not grant Drive access. Add https://www.googleapis.com/auth/drive.file under Data Access in your Google Cloud project, then press Connect Google Drive again.",
   "cloud.driveAccessDenied": "Google denied Drive access. Make sure Google Drive API is enabled in your project and that you allowed the access.",
   "cloud.details": "Details: {detail}",
   "cloud.sessionExpired": "Drive access expired. Connect Google Drive again.",
@@ -308,6 +310,8 @@ const ru: Record<MessageKey, string> = {
   "cloud.saveFailed": "Не удалось сохранить в облако",
   "cloud.loadFailed": "Не удалось загрузить из облака",
   "cloud.checkFailed": "Не удалось проверить облако",
+  "cloud.driveScopeMissing":
+    "Google не выдал доступ к Диску. Добавьте https://www.googleapis.com/auth/drive.file в раздел Data Access проекта Google Cloud и нажмите «Подключить Google Диск» заново.",
   "cloud.driveAccessDenied":
     "Google не дал доступ к Диску. Проверьте, что Google Drive API включён в проекте и что вы разрешили доступ.",
   "cloud.details": "Подробности: {detail}",

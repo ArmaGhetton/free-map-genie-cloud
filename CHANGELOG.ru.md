@@ -12,6 +12,18 @@
 
 ## [Не выпущено]
 
+## [4.0.1] — 2026-12-12
+
+### Исправлено
+
+- Google мог вернуть токен без доступа `drive.file` (накопительное согласие
+  переиспользовало старое, более узкое разрешение), и первый же запрос к Диску
+  падал с `403 insufficient authentication scopes`. Теперь запрашивается ровно
+  этот доступ, а токен проверяется сразу после входа — с сообщением, которое
+  отправляет в раздел **Data Access**, а не показывает сырой 403.
+
+- В README добавлено, что доступ нужно зарегистрировать в Data Access.
+
 ## [4.0.0] — 2026-12-12
 
 ### Изменено
@@ -238,7 +250,8 @@
 - Попап распознаёт аккаунт, под которым вы вошли, вместо надписи
   «User not logged in».
 
-[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...HEAD
+[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...HEAD
+[4.0.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
