@@ -96,10 +96,10 @@ data after a confirmation.
 
 ### Cloud copy in your own Google Drive
 
-The **Cloud** tab stores the same JSON in an app folder of *your* Google Drive
-(`appDataFolder`, hidden from the normal Drive UI and reachable only by this
-extension). No Firebase and no shared project: the copy belongs to you, not to
-whoever built the extension.
+The **Cloud** tab stores the same JSON as `fmg-backup.json` in *your* Google
+Drive. Access uses the `drive.file` scope, so the extension can only touch the
+file it created itself; everything else in your Drive stays out of reach. No
+Firebase, no shared project: the copy belongs to you.
 
 Cloud backup is off until you paste the Client ID of your own Google Cloud
 project on that tab. To create one, once:

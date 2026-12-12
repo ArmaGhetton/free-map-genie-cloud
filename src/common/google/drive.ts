@@ -1,11 +1,12 @@
 /**
  * Google Drive storage for the backup file.
  *
- * The file lives in Drive's hidden application folder (`appDataFolder`), so it
- * does not clutter the user's Drive and is only reachable by this extension.
- * It requires an OAuth client owned by whoever runs this build, with the
- * `drive.appdata` scope and the extension's redirect URI registered; see the
- * README.
+ * Uses the `drive.file` scope on purpose: it grants access only to the files
+ * this app created, which is exactly what a backup needs, and Google treats it
+ * as a non-sensitive scope (no app verification). The file is a normal
+ * `fmg-backup.json` in the user's Drive, so they can see it, copy it, or delete
+ * it by hand. `drive.appdata` would hide it in an app folder but requires
+ * verification before anyone outside a test group can sign in.
  */
 
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -13,9 +14,9 @@ const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 
 export const BACKUP_FILE_NAME = "fmg-backup.json";
 
-/** Scope that grants access only to this extension's own hidden folder. */
+/** Access to this app's own Drive files only. */
 export const DRIVE_SCOPE =
-  "https://www.googleapis.com/auth/drive.appdata openid email profile";
+  "https://www.googleapis.com/auth/drive.file openid email profile";
 
 export interface DriveFileInfo {
   id: string;
@@ -41,7 +42,6 @@ export const findBackupFile = async (
   token: string
 ): Promise<DriveFileInfo | null> => {
   const params = new URLSearchParams({
-    spaces: "appDataFolder",
     q: `name='${BACKUP_FILE_NAME}' and trashed=false`,
     fields: "files(id,modifiedTime,size)",
     pageSize: "1",
@@ -65,9 +65,7 @@ export const uploadBackupFile = async (
 ): Promise<DriveFileInfo> => {
   const existing = await findBackupFile(token);
 
-  const metadata = existing
-    ? { name: BACKUP_FILE_NAME }
-    : { name: BACKUP_FILE_NAME, parents: ["appDataFolder"] };
+  const metadata = { name: BACKUP_FILE_NAME };
 
   const boundary = `fmg-${Date.now().toString(16)}`;
   const body =

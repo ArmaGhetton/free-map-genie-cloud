@@ -12,6 +12,16 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-12
+
+### Changed
+
+- Cloud backup switched from the sensitive `drive.appdata` scope to
+  `drive.file`. The copy is now a normal `fmg-backup.json` in the user's Drive,
+  the extension still only touches the file it created, and Google does not
+  require app verification for this scope, so no allowlist of test users is
+  needed to connect.
+
 ## [4.0.0] - 2026-12-12
 
 ### Changed
@@ -211,7 +221,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0

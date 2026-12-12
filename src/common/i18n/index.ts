@@ -111,7 +111,7 @@ const en = {
   "cloud.lastChecked": "Last checked",
   "cloud.cloudTime": "Cloud copy",
   "cloud.never": "never",
-  "cloud.configureHint": "Paste the Client ID of your own Google Cloud project. The file is stored in your Google Drive, in a hidden app folder only this extension can read.",
+  "cloud.configureHint": "Paste the Client ID of your own Google Cloud project. The backup is saved as fmg-backup.json in your Google Drive, and only this extension can access what it creates.",
   "cloud.clientIdRequired": "Enter a Client ID first.",
   "cloud.hint":
     "Your data is already backed up to the cloud automatically on this device. Link a Google or email account only if you want to access it from another device too.",
@@ -274,7 +274,7 @@ const ru: Record<MessageKey, string> = {
   "cloud.lastChecked": "Последняя проверка",
   "cloud.cloudTime": "Копия в облаке",
   "cloud.never": "ещё не было",
-  "cloud.configureHint": "Вставьте Client ID своего проекта Google Cloud. Файл хранится в вашем Google Диске, в скрытой папке приложения, которую видит только это расширение.",
+  "cloud.configureHint": "Вставьте Client ID своего проекта Google Cloud. Бэкап сохраняется как fmg-backup.json в вашем Google Диске, и только это расширение имеет доступ к созданным им файлам.",
   "cloud.clientIdRequired": "Сначала укажите Client ID.",
   "cloud.hint":
     "Данные уже автоматически копируются в облако на этом устройстве. Привязывайте Google или почту, только если хотите открывать их и на другом устройстве.",
