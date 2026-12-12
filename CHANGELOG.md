@@ -12,6 +12,17 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [3.0.26] - 2026-12-12
+
+### Changed
+
+- The extension now has a proper name, `Free Map Genie Cloud`, and a Russian
+  description shown in `chrome://extensions` and on the Firefox add-on page.
+  Before this it appeared as `fmg` with "Enhance mapgenie.io features."
+- Release notes are published in Russian and English.
+- The repository description is in Russian and links to this fork instead of
+  upstream.
+
 ## [3.0.25] - 2026-12-12
 
 ### Added
@@ -141,7 +152,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...HEAD
+[3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
 [3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25
 [3.0.24]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.24-cloud
 [3.0.23]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.23-cloud

@@ -54,9 +54,33 @@ jobs:
             .output/fmg-*-firefox.zip
           generate_release_notes: true
           body: |
-            Load `fmg-*-chrome.zip` as an unpacked extension in Chrome, Edge,
-            Brave or Kiwi, or open `fmg-*-firefox.zip` through
-            `about:debugging#/runtime/this-firefox` in Firefox.
+            ## Русский
 
-            Cloud backup is only included when this repository has Firebase
-            secrets configured. See the README for the local-only mode.
+            **Установка.** Распакуйте `fmg-*-chrome.zip` в постоянную папку и
+            загрузите как распакованное расширение: `chrome://extensions` →
+            «Режим разработчика» → «Загрузить распакованное расширение».
+            Для Firefox откройте `fmg-*-firefox.zip` через
+            `about:debugging#/runtime/this-firefox` → «Загрузить временное
+            дополнение». Подписанный `.xpi` появляется здесь, если в
+            репозитории настроены ключи Mozilla.
+
+            **Что нового** — в [CHANGELOG.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.ru.md).
+
+            **Облачный бэкап** попадает в сборку, только если в репозитории
+            заданы секреты Firebase. Без них расширение работает локально.
+            Подробности — в [README.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.ru.md).
+
+            ## English
+
+            **Install.** Unzip `fmg-*-chrome.zip` into a permanent folder and
+            load it unpacked: `chrome://extensions` → Developer mode → Load
+            unpacked. For Firefox, open `fmg-*-firefox.zip` through
+            `about:debugging#/runtime/this-firefox` → Load Temporary Add-on.
+            A signed `.xpi` shows up here when Mozilla AMO credentials are
+            configured.
+
+            **What changed** — see [CHANGELOG.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.md).
+
+            **Cloud backup** is included only when this repository has
+            Firebase secrets configured. Without them the extension runs
+            local-only. See [README.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.md).

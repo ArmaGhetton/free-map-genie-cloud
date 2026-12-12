@@ -12,6 +12,17 @@
 
 ## [Не выпущено]
 
+## [3.0.26] — 2026-12-12
+
+### Изменено
+
+- У расширения появилось нормальное название `Free Map Genie Cloud` и русское
+  описание, которое видно в `chrome://extensions` и на странице дополнения в
+  Firefox. До этого оно называлось `fmg` с описанием «Enhance mapgenie.io
+  features.».
+- Заметки к релизам публикуются на русском и английском.
+- Описание репозитория на русском и ведёт на этот форк, а не на апстрим.
+
 ## [3.0.25] — 2026-12-12
 
 ### Добавлено
@@ -145,7 +156,8 @@
 - Попап распознаёт аккаунт, под которым вы вошли, вместо надписи
   «User not logged in».
 
-[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...HEAD
+[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...HEAD
+[3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
 [3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25
 [3.0.24]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.24-cloud
 [3.0.23]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.23-cloud

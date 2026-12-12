@@ -89,6 +89,11 @@ export default defineConfig({
     inputDir: "icons",
   },
   manifest: ({ browser, manifestVersion }) => ({
+    name: "Free Map Genie Cloud",
+    // Chrome caps the manifest description at 132 characters, so this is the
+    // short Russian wording; the long version lives in the READMEs.
+    description:
+      "PRO-функции MapGenie бесплатно: карты, маркеры и ваши отметки. Необязательный облачный бэкап.",
     // Pins the extension ID across rebuilds (chrome computes the ID from
     // this public key). Needed so the "Chrome App" OAuth client used by
     // chrome.identity.getAuthToken (Google sign-in) keeps matching this
