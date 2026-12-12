@@ -2,7 +2,6 @@ import "@/common/messaging/contexts/port";
 
 import backendService from "@/services/backend.service";
 import { backgroundLoggerService } from "@/services/logger.service";
-import { waitForBody } from "@/common/dom";
 
 const setupLogger = () => {
   const loggerService = backgroundLoggerService.use();
@@ -38,9 +37,12 @@ export default defineContentScript({
 
     setupLogger();
 
-    // Ensure the body is loaded before providing services
-    await waitForBody();
-
+    // Provide the service before touching the DOM. This frame exists only to
+    // host the backend, and the page inside it is the real mapgenie.io site,
+    // so its <body> arrives only after the site's CSS, ads and trackers have
+    // started loading. Waiting for it used to add seconds to every cold start:
+    // the map page asks for its profile and saved progress immediately, and
+    // that request had nothing to answer it yet.
     backendService.provide();
 
     logger.log("Backend content script started.");

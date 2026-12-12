@@ -90,12 +90,31 @@ const waitForPageUserId = async (timeout = 10000) => {
 const initializeBackendUserState = async (
   backend: backendService.Instance
 ) => {
+  // This runs as soon as the page script starts, while the backend service may
+  // still be coming up. Each step used to be one straight `await`, so a single
+  // failed round trip aborted the whole function and the account profile was
+  // never stored. The popup then listed no profiles at all ("User not
+  // logged in.") even though the map itself knew the account.
+  const attempt = async <T>(label: string, run: () => Promise<T>) => {
+    let lastError: unknown;
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await run();
+      } catch (err) {
+        lastError = err;
+        await new Promise((resolve) => setTimeout(resolve, 1000 * (i + 1)));
+      }
+    }
+    logger.debug(`Could not ${label}; continuing with local FMG data.`, lastError);
+    return undefined;
+  };
+
   try {
     // Set auth token in backend service
     const auth = getAuthToken();
-    await backend.setAuthToken(auth);
+    await attempt("store the auth token", () => backend.setAuthToken(auth));
     if (auth) {
-      await backend.updateUser();
+      await attempt("refresh the account profile", () => backend.updateUser());
       return;
     }
 
@@ -105,10 +124,17 @@ const initializeBackendUserState = async (
     // account name has been read.
     const id = await waitForPageUserId();
     if (id === undefined) return;
-    await backend.updateUser({ id });
+    const saved = await attempt("save the account profile", () =>
+      backend.updateUser({ id })
+    );
+    if (saved === undefined) return;
 
     const name = await fetchAccountName(id);
-    if (name) await backend.updateUser({ id, name });
+    if (name) {
+      await attempt("rename the account profile", () =>
+        backend.updateUser({ id, name })
+      );
+    }
   } catch (err) {
     logger.debug(
       "Could not refresh MapGenie account profile; continuing with local FMG data.",

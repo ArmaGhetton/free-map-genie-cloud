@@ -535,6 +535,13 @@ export class MapPage extends Page {
   }
 
   private async installRequestInterceptor() {
+    // A signed-in page always has enough information to log the client in;
+    // never install the interceptor without a Key, or marks are silently
+    // forwarded to MapGenie instead of being stored locally.
+    if (!this.client.isLoggedIn && window.user) {
+      this.client.loginFromMap();
+    }
+
     try {
       await this.withTimeout(
         this.client.installInterceptor(),
@@ -586,23 +593,39 @@ export class MapPage extends Page {
       return;
     }
 
-    try {
-      await this.withTimeout(
-        (async () => {
-          // Request persistend storage
-          await this.client.storageRequestPersist();
+    // Log in before anything that can take an unbounded amount of time. The
+    // login itself is synchronous (it only reads window.user/game), but the
+    // steps that used to run in front of it - persistent storage request and
+    // the backend data fetch - are service round trips. On a slow or wedged
+    // backend those exceeded this block's 5s budget, so the login never ran,
+    // the request interceptor was installed without a Key ("Client is not
+    // logged in"), and every mark fell through to MapGenie's free account:
+    // the map showed 0 found locations and progress was not saved.
+    this.client.loginFromMap();
 
-          // Login client from map data
-          this.client.loginFromMap();
+    // Persistence is a nice-to-have and never worth blocking the boot for.
+    void this.client
+      .storageRequestPersist()
+      .catch((err) => logger.warn("Could not request persistent storage.", err));
 
-          // Load user data
-          await this.loadUserData();
-        })(),
-        5000,
-        "FMG user data loading"
-      );
-    } catch (err) {
+    // Start loading progress without gating the map on it. A cold IndexedDB
+    // open, a queued migration or a busy backend used to exceed the old 5s
+    // budget, and the throwaway work discarded the data it had just read. The
+    // map now boots after a short grace period and any late result is applied
+    // once it arrives (see the sync below).
+    let dataLoaded = false;
+    const dataLoading = this.loadUserData().catch((err) => {
       logger.error("Failed to load FMG user data, loading map anyway.", err);
+    });
+
+    try {
+      await this.withTimeout(dataLoading, 6000, "FMG user data loading");
+      dataLoaded = true;
+    } catch (err) {
+      logger.warn(
+        "FMG user data is slow; booting the map now and restoring progress when it arrives.",
+        err
+      );
     }
 
     // Fix alt map sdk if needed
@@ -623,6 +646,13 @@ export class MapPage extends Page {
 
     await this.installRequestInterceptor();
     await this.syncSavedLocationsToMap();
+
+    if (!dataLoaded) {
+      // Progress that arrived after the map had already booted still has to be
+      // shown, otherwise the map keeps the free account's 0 found locations
+      // until the page is reloaded a second time.
+      void dataLoading.then(() => this.syncSavedLocationsToMap());
+    }
 
     await this.ui.mount();
 

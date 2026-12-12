@@ -24,16 +24,20 @@ export abstract class CustomSetting {
   public constructor() {
     Promise.resolve()
       .then(async () => {
+        // A map boots in stages (map script replay included), and on a cold
+        // or busy machine that can take well over 10s. Timing the settings
+        // out that early only produced console errors and left them
+        // half-initialised, so wait as long as the map genuinely needs.
         await this.withTimeout(
           Promise.resolve().then(() => this.init()),
-          10000,
+          30000,
           `Initializing setting "${this.label}"`
         );
 
         if (this.applicable) {
           await this.withTimeout(
             Promise.resolve().then(() => this.load()),
-            5000,
+            15000,
             `Loading setting "${this.label}"`
           );
         }
@@ -76,7 +80,9 @@ export abstract class CustomSetting {
   }
 
   protected async waitForMapManager() {
-    return waitForProperty(window, "mapManager");
+    // waitForProperty has its own 10s default, which a cold boot can exceed
+    // while the map script is still being replayed.
+    return waitForProperty(window, "mapManager", 30000);
   }
 
   private async waitForMapObject(timeout = 5000) {
@@ -119,7 +125,7 @@ export abstract class CustomSetting {
   }
 
   protected async waitForStore() {
-    return waitForProperty(window, "store");
+    return waitForProperty(window, "store", 30000);
   }
 
   protected get store() {
@@ -131,7 +137,7 @@ export abstract class CustomSetting {
   }
 
   protected async waitForGameId() {
-    await waitForProperty(window, "game");
+    await waitForProperty(window, "game", 30000);
     return window.game!.id;
   }
 
