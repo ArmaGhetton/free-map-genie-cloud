@@ -1,5 +1,7 @@
 # Free Map Genie Cloud (maintained fork)
 
+[![CI](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml)
+
 Browser extension that unlocks MapGenie Pro features for free, with an optional
 Firebase cloud backup so your marked locations survive a browser reset and
 follow you across devices.

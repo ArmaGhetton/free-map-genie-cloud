@@ -30,7 +30,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       # yarn.lock is what the project ships with; installing through it keeps
       # CI on the same dependency graph as a local build.

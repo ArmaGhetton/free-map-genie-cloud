@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.credentials.outputs.present == 'true'
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Download the Firefox zip from the release
         if: steps.credentials.outputs.present == 'true'
