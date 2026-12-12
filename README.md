@@ -76,6 +76,8 @@ button in the popup header; the choice is remembered and also applies to the
 notices shown on map pages. Strings live in `src/common/i18n/index.ts`, and a
 missing or renamed key is a type error.
 
+![Russian popup](docs/screenshots/popup-ru.png)
+
 ## Local data and cloud backup
 
 Your marks, tracked categories, notes and presets are stored locally in the
