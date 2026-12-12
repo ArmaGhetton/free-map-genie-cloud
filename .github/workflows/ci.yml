@@ -1,0 +1,68 @@
+name: CI
+
+# Runs without any repository secrets on purpose. Upstream's daily checks
+# needed a real MapGenie account and went red with "could not log in", which
+# hid actual regressions. The anonymous smoke suite covers the parts everyone
+# needs (the map boots, Pro markers are recovered, the popup connects) and
+# fails when the site changes under us.
+#
+# Tests that need a signed-in account stay opt-in and run locally with .env.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # ubuntu-24.04, not ubuntu-latest: Playwright does not support the
+    # chromium build on Ubuntu 26.04, and ubuntu-latest moved there.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # yarn.lock is what the project ships with; installing through it keeps
+      # CI on the same dependency graph as a local build.
+      - name: Enable yarn
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Typecheck
+        run: yarn compile
+
+      # Before the unit tests: the guide ones render in a real Firefox page.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Build the extension
+        run: yarn build
+
+      # GitHub's shared IPs are sometimes throttled by mapgenie.io on top of
+      # Playwright's own retries, so retry the whole run a few times.
+      # --headed is required: plain headless Chromium gets a Fastly "Client
+      # Challenge" instead of the site, which is exactly how upstream's daily
+      # checks ended up permanently red with "could not log in". xvfb gives
+      # it a display on the runner.
+      - name: End-to-end smoke tests (no account needed)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: xvfb-run -a npx playwright test --project=chromium --headed e2e/tests/anonymous.spec.ts --reporter=list

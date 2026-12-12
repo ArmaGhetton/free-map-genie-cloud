@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { test } from "../helpers/fixtures";
+import { hasCredentials } from "../helpers/auth";
 import { MapPage } from "../pages/map";
 
 // A real Factory location (a poster). It has to exist on the map: saved marks
@@ -85,6 +86,13 @@ const reloadingPost = async (page: Page, url: string, data: unknown) => {
 };
 
 test.describe("Extension features", () => {
+  // These need a real MapGenie account. The anonymous smoke suite
+  // (anonymous.spec.ts) covers the parts that do not, and is what CI runs.
+  test.skip(
+    !hasCredentials(),
+    "MG_EMAIL / MG_PASSWORD are not set; skipping the sign-in tests."
+  );
+
   test("Map loads with the extension running", async ({ page }) => {
     await openMap(page);
     const state = await page.evaluate(() => ({

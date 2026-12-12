@@ -21,7 +21,10 @@ Remotes: `fork` is `Vata74/free-map-genie-cloud` (ours), `nr2bj` is upstream. Th
 
 - `npm run build` builds `.output/chrome-mv3`. `npm run zip:all` builds the zips. `npm run compile` typechecks.
 - Unit tests: `node --test tests/*.test.mjs`. `tests/map-compat.test.mjs` bundles source files with esbuild and a hand-kept `mocks` map keyed by the exact import path, so adding a new named import from a mocked module means updating that mock.
-- E2E (Playwright against the real mapgenie.io with a real test account) needs a `.env` with `MG_EMAIL` and `MG_PASSWORD` (plus the Firebase variables for the cloud test). Example: `npx playwright test --project=chromium e2e/tests/features.spec.ts`. Run `npm run build` first: the tests load `.output/chrome-mv3`.
+- E2E runs against the real mapgenie.io. Always pass `--headed`: headless Chromium gets a Fastly "Client Challenge" instead of the site and every test looks broken. In CI this runs under `xvfb-run -a`.
+  - Anonymous smoke suite, no account needed (this is what CI runs): `npx playwright test --project=chromium --headed e2e/tests/anonymous.spec.ts`.
+  - Sign-in suites need a `.env` with `MG_EMAIL` and `MG_PASSWORD` (plus Firebase variables for the cloud test) and skip themselves without it: `npx playwright test --project=chromium --headed e2e/tests/features.spec.ts`. Run `npm run build` first: the tests load `.output/chrome-mv3`.
+- Do not reintroduce `playwright-network-cache` (CacheRoute) into the e2e fixtures. Replaying mapgenie.io through it made the site answer with the challenge page or with a document whose map script never boots, which cost hours of false diagnosis.
 - The e2e login is cached for one day in `playwright/.cache/global-cache`. Delete that folder to force a fresh login. A green run on a cached login does not prove the login still works.
 
 ## How it works (the parts that bite)
@@ -67,12 +70,13 @@ Remotes: `fork` is `Vata74/free-map-genie-cloud` (ours), `nr2bj` is upstream. Th
 
 ## CI
 
-- `.github/workflows/compat-check.yml` (daily, the extension) and `cloud-sync-check.yml` (daily, cloud backup). Each runs its tests, then `scripts/update-readme-status.mjs` rewrites its table in the README between the `<!-- status:compat:start -->` or `<!-- status:cloud:start -->` markers and commits it as `github-actions[bot]` with `[skip ci]`. The table shows only Pass or Fail per check. If the login fails, every row says "Not run".
-- **When both checks are red, read the first failing step before guessing.** November 2026: (1) from Nov 10 the shared e2e login failed because rdr2map.com started sharing the mapgenie.io session: its "Login" now redirects straight back, with no form, so `e2e/helpers/auth.ts` only fills the rdr2map form when one appears (`LoginPage.hasLoginForm()`). (2) From Nov 22 every run died at "Install Playwright browsers" because `ubuntu-latest` became Ubuntu 26.04, which Playwright does not support: both workflows are pinned to `ubuntu-24.04`. Re-check this pin when Playwright is upgraded. `sign-firefox.yml` does not use Playwright and stays on `ubuntu-latest`.
-- If the results file is missing (the job died before any test), `scripts/update-readme-status.mjs` now writes a single "All checks: Not run" row instead of leaving the old rows, which used to show stale Pass/Fail data.
-- Runs retry (Playwright retries, plus up to 4 whole attempts) because mapgenie.io is sometimes slow from GitHub's runners.
-- To add a check, add a test with a human-readable title to `e2e/tests/features.spec.ts`. It shows up in the table by itself.
-- Trigger one by hand: `gh workflow run compat-check.yml --repo Vata74/free-map-genie-cloud`, then `gh run watch <id> --exit-status`.
+- `.github/workflows/ci.yml` runs on push/PR with **no repository secrets**: typecheck, unit tests, Chrome build, then the anonymous smoke suite (`e2e/tests/anonymous.spec.ts`) against the real site with `xvfb-run -a ... --headed`.
+- Upstream's daily `compat-check.yml` / `cloud-sync-check.yml` were removed here. They needed a real MapGenie account in secrets, went red with "could not log in", and hid real regressions. Do not bring back the habit of "green means nothing" here.
+- `release.yml` builds both zips on a `v*` tag. Firebase values come from optional secrets; without them the packages build in local-only mode, which is the fork default.
+- `sign-firefox.yml` skips itself when `AMO_JWT_ISSUER` / `AMO_JWT_SECRET` are absent.
+- Runs retry (Playwright retries, plus 3 whole attempts) because mapgenie.io is sometimes slow from GitHub's runners.
+- To add an anonymous check, add a test with a human-readable title to `e2e/tests/anonymous.spec.ts` and the `@no-auth` tag. Sign-in checks go to `features.spec.ts`, which skips without `.env`.
+- Trigger one by hand: `gh workflow run ci.yml --repo ArmaGhetton/free-map-genie-cloud`, then `gh run watch <id> --exit-status`.
 - Firestore free tier was checked in October 2026: about 15% of the daily write quota at peak and reads under 1%. No reason to move off Firebase.
 
 ## Local gotchas

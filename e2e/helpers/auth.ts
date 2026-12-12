@@ -44,6 +44,16 @@ export const login = async (
   });
 };
 
+export const hasCredentials = (): boolean => {
+  // Checked without throwing so the suite can skip sign-in tests instead of
+  // failing when .env is absent, which is the normal case in CI.
+  const config = dotenv.config();
+  return Boolean(
+    (process.env.MG_EMAIL ?? config.parsed?.MG_EMAIL) &&
+      (process.env.MG_PASSWORD ?? config.parsed?.MG_PASSWORD)
+  );
+};
+
 export const getCredentials = (): Credentials => {
   // .env is optional: CI (and anyone else exporting MG_EMAIL/MG_PASSWORD
   // directly into the environment, e.g. from GitHub Actions secrets) has no

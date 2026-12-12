@@ -6,7 +6,6 @@ import {
   type BrowserContext,
 } from "@playwright/test";
 import { fullLists, PlaywrightBlocker } from "@ghostery/adblocker-playwright";
-import { CacheRoute } from "playwright-network-cache";
 
 import { launchChromium, launchFirefox, loadStorageState } from ".";
 import { findFreeTcpPort, getFirefoxContextInfo } from "./firefox";
@@ -72,19 +71,12 @@ export const test = base.extend<ExtensionFixtures>({
     { option: true },
   ],
   page: async ({ blocker, page }, use) => {
+    // No HTTP cache here on purpose. Replaying mapgenie.io responses through
+    // playwright-network-cache made the site answer with a Fastly "Client
+    // Challenge" page (or a document whose map script never boots), so every
+    // test looked like a broken extension. The ad blocker is enough to keep
+    // runs reasonably quick and does not disturb navigation.
     await blocker.enableBlockingInPage(page);
-
-    const cacheRoute = new CacheRoute(page, {
-      baseDir: path.resolve("playwright/.cache/network"),
-      ttlMinutes: 60 * 24,
-      match: (req) => !req.url().match(/^(chrome|moz)-extension:/),
-    });
-
-    await cacheRoute.GET("**/*.{png,jpg,jpeg,webp,gif}*");
-    await cacheRoute.GET("**/*.{css,js,json}*");
-    await cacheRoute.GET("**/*.{woff2,woff,tff}*");
-    await cacheRoute.GET("https://mapgenie.io/**");
-    await cacheRoute.GET("https://rdr2map.com/**");
 
     await use(page);
   },

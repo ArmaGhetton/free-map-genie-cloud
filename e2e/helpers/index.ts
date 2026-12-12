@@ -39,9 +39,16 @@ export const launchChromium = async ({
   const context = await browserType.launchPersistentContext("", {
     headless,
     channel: "chromium",
+    // mapgenie.io sits behind a Fastly bot check that answers a "Client
+    // Challenge" page to plain headless Chromium, so the map never boots and
+    // every test looks like a broken extension. Running headed (with xvfb on
+    // Linux CI) plus these flags is what actually reaches the real site.
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
+      "--disable-blink-features=AutomationControlled",
+      "--no-first-run",
+      "--no-default-browser-check",
     ],
   });
 

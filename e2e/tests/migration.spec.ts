@@ -1,11 +1,21 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../helpers/fixtures";
+import { hasCredentials } from "../helpers/auth";
 import { MapPage } from "../pages/map";
 import { extendStorageState } from "../helpers";
 
 const VERSIONS = ["v1", "v2"] as const;
 const DOMAINS = ["mapgenie.io", "rdr2map.com"] as const;
+
+test.describe("Data migration", () => {
+  // Sign-in is required: the migration fixtures start from a logged-in
+  // session. Skipped when .env has no account, which is the CI case.
+  test.skip(
+    !hasCredentials(),
+    "MG_EMAIL / MG_PASSWORD are not set; skipping the migration tests."
+  );
+});
 
 VERSIONS.forEach((version) => {
   DOMAINS.forEach((domain) => {

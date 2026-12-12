@@ -30,11 +30,25 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
     steps:
+      # Mozilla credentials are optional in this fork: without them there is
+      # nothing to sign with, so skip instead of failing the release.
+      - name: Check for Mozilla credentials
+        id: credentials
+        run: |
+          if [ -z "${{ secrets.AMO_JWT_ISSUER }}" ] || [ -z "${{ secrets.AMO_JWT_SECRET }}" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "AMO_JWT_ISSUER / AMO_JWT_SECRET are not set; skipping the Firefox signature."
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.credentials.outputs.present == 'true'
         with:
           node-version: 20
 
       - name: Download the Firefox zip from the release
+        if: steps.credentials.outputs.present == 'true'
         run: |
           mkdir dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -48,6 +62,7 @@ jobs:
       # Mozilla's automatic review usually takes a few minutes. web-ext waits
       # for it and downloads the signed file into signed/.
       - name: Sign with Mozilla
+        if: steps.credentials.outputs.present == 'true'
         run: |
           npx --yes web-ext@8 sign \
             --source-dir ext \
@@ -58,6 +73,7 @@ jobs:
             --approval-timeout 1500000
 
       - name: Attach the signed .xpi to the release
+        if: steps.credentials.outputs.present == 'true'
         run: |
           cp signed/*.xpi "$XPI"
           gh release upload "$TAG" "$XPI" --repo "$GITHUB_REPOSITORY" --clobber

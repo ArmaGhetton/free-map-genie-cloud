@@ -9,6 +9,7 @@ import {
 import { getFirestore, doc, getDoc, deleteDoc } from "firebase/firestore";
 
 import { test } from "../helpers/fixtures";
+import { hasCredentials } from "../helpers/auth";
 import { MapPage } from "../pages/map";
 
 const firebaseConfig: FirebaseOptions = {
@@ -29,8 +30,8 @@ const TEST_LOCATION_ID = 999999901;
 
 test.describe("Cloud sync", () => {
   test.skip(
-    !isFirebaseConfigured,
-    "Firebase is not configured (.env), skipping cloud sync e2e test"
+    !isFirebaseConfigured || !hasCredentials(),
+    "Firebase or MapGenie credentials are not configured (.env), skipping cloud sync e2e test"
   );
 
   test("pushes a locally marked location to Firestore on sign-up", async ({
