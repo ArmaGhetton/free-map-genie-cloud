@@ -6,11 +6,12 @@ import style from "./Game.module.scss";
 
 import type { UserData } from "@/common/storage";
 import { selectIsGameSelected, setGameSelected } from "../savesSlice";
+import { t } from "@/common/i18n";
 
 export const Game = ({ gameId, data }: Game.Props) => {
   const dispatch = useAppDispatch();
   const game = useAppSelector((state) => selectGameById(state, gameId));
-  const title = game?.title ?? "Unknown Game" + ` (${gameId})`;
+  const title = game?.title ?? t("manager.unknownGame") + ` (${gameId})`;
 
   const isGameSelected = useAppSelector((state) =>
     selectIsGameSelected(state, gameId)
@@ -33,16 +34,16 @@ export const Game = ({ gameId, data }: Game.Props) => {
           <div className={style.info}>
             <Stat
               icon="geo"
-              name="Locations"
+              name={t("manager.locations")}
               count={Object.keys(data.locations).length}
             />
             <Stat
               icon="tag"
-              name="Categories"
+              name={t("manager.categories")}
               count={data.trackedCategoryIds.length}
             />
-            <Stat icon="p-square" name="Presets" count={data.presets.length} />
-            <Stat icon="note" name="Notes" count={data.notes.length} />
+            <Stat icon="p-square" name={t("manager.presets")} count={data.presets.length} />
+            <Stat icon="note" name={t("manager.notes")} count={data.notes.length} />
           </div>
         </div>
       </div>

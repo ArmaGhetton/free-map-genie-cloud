@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class RememberTagFiltersSetting extends CustomSetting {
-  public readonly label = "Remember Tag Filters";
+  public get label() {
+    return t("settings.rememberTagFilters");
+  }
 
   private setting!: StorageEntry<boolean>;
   private tagSettings!: Map<number, StorageEntry<boolean>>;

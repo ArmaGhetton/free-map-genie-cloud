@@ -7,6 +7,8 @@ export const TabView = (props: TabView.Props) => {
 export namespace TabView {
   export interface Props extends React.PropsWithChildren {
     name: string;
+    /** Translated tooltip for the tab bar. */
+    label?: string;
     icon: FmgIconsId;
   }
 }

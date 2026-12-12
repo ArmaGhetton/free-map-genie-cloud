@@ -7,7 +7,10 @@ export const Tab = (props: Tab.Props) => {
     <div
       className={clsx(style.tab, { [style.active]: props.selected })}
       onClick={() => props.onClick?.(props.name)}
-      title={props.name}
+      // The technical name stays on the element so tests and scripts do not
+      // depend on the translated tooltip.
+      data-tab={props.name}
+      title={props.label ?? props.name}
     >
       <FontIcon icon={props.icon} size="1rem" />
     </div>
@@ -17,6 +20,7 @@ export const Tab = (props: Tab.Props) => {
 export namespace Tab {
   export interface Props {
     name: string;
+    label?: string;
     icon: FmgIconsId;
     selected?: boolean;
     onClick?: (name: string) => void;

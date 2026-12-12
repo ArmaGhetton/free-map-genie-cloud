@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class ShowNotesOnLoadSetting extends CustomSetting {
-  public readonly label = "Show Notes on Load";
+  public get label() {
+    return t("settings.showNotesOnLoad");
+  }
 
   private setting!: StorageEntry<boolean>;
 

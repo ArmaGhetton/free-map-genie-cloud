@@ -1,0 +1,375 @@
+/**
+ * Tiny translation layer shared by every context (popup, map page, offscreen).
+ *
+ * There is no build-time i18n plugin here on purpose: the extension loads the
+ * same code into an extension page, an isolated content script and the page's
+ * main world, and only a plain module works in all three. The locale is picked
+ * in this order:
+ *
+ *   1. an explicit choice stored in `browser.storage.local` (popup switcher),
+ *      handed to the page as `documentElement.dataset.fmgLocale` because the
+ *      main world cannot read extension storage,
+ *   2. the browser language,
+ *   3. English.
+ *
+ * Keys are typed, so a missing or renamed string is a compile error.
+ */
+
+export type Locale = "en" | "ru";
+
+export const LOCALES: Locale[] = ["en", "ru"];
+
+/** Storage key for the explicit language choice. */
+export const LOCALE_STORAGE_KEY = "fmg:locale";
+
+/** DOM attribute the content script sets so the main world sees the choice. */
+export const LOCALE_DATASET_KEY = "fmgLocale";
+
+const en = {
+  "tabs.bookmarks": "Bookmarks",
+  "tabs.page": "Page",
+  "tabs.profiles": "Profiles",
+  "tabs.data": "Data",
+  "tabs.cloud": "Cloud",
+
+  "header.toggle": "Turn the extension on/off",
+  "header.reload": "Reload the extension",
+  "header.openSite": "Open mapgenie.io",
+  "header.close": "Close popup",
+
+  "footer.connected": "connected",
+  "footer.disconnected": "disconnected",
+  "footer.reload": "Reload the page",
+
+  "info.pageType": "Page type",
+  "info.state": "State",
+  "info.userId": "User ID",
+  "info.game": "Game",
+  "info.gameId": "Game ID",
+  "info.map": "Map",
+  "info.mapId": "Map ID",
+  "info.notLoggedIn": "Not logged in",
+
+  "profiles.notLoggedIn": "User not logged in.",
+  "profiles.add": "Add a local profile",
+  "profiles.remove": "Remove the last local profile",
+  "profiles.active": "Active",
+
+  "data.openManager": "Open data manager",
+  "data.importFromAccount": "Import from Mapgenie account",
+  "data.importConfirm":
+    "Import data from your Mapgenie account? This will overwrite your current game data.",
+  "data.exportAll": "Export all games",
+  "data.exportAllConfirm": "Export all games for the current user?",
+  "data.exportGame": "Export current game",
+  "data.exportGameConfirm": "Export data for the current game?",
+  "data.clearMap": "Clear current map",
+  "data.clearMapConfirm":
+    "Clear all locations for the current map? This action cannot be undone.",
+  "data.clearGame": "Clear current game",
+  "data.clearGameConfirm":
+    "Clear all data for the current game? This action cannot be undone.",
+
+  "cloud.notConfigured": "Cloud sync is not configured in this build.",
+  "cloud.activeNotLinked": "Cloud backup active (not linked)",
+  "cloud.email": "Email",
+  "cloud.password": "Password",
+  "cloud.signIn": "Sign in",
+  "cloud.signUp": "Create account",
+  "cloud.continueGoogle": "Continue with Google",
+  "cloud.signOut": "Sign out",
+  "cloud.hint":
+    "Your data is already backed up to the cloud automatically on this device. Link a Google or email account only if you want to access it from another device too.",
+
+  "settings.rememberCategoryFilters": "Remember Category Filters",
+  "settings.rememberFoundLocationsShown": "Remember Found Locations Shown",
+  "settings.showNotesOnLoad": "Show Notes on Load",
+  "settings.rememberMapType": "Remember Map Type",
+  "settings.rememberInteriorsOverlay": "Remember Interiors Overlay",
+  "settings.rememberTagFilters": "Remember Tag Filters",
+  "settings.swapTileCoordinates": "Swap Map Tile X/Y",
+
+  "notice.mapLoadError":
+    "FMG could not load the requested map data. Your saved progress has not been changed.",
+  "notice.retry": "Retry",
+  "notice.openOriginal": "Open original map",
+  "notice.proMarkers":
+    "MapGenie no longer sends the markers of Pro maps to free accounts, so this map opens without them. Your saved progress has not been changed.",
+  "notice.close": "Close",
+
+  "loading.initializing": "FMG Initializing...",
+
+  "language.label": "Language",
+  "language.en": "English",
+  "language.ru": "Русский",
+
+  "manager.saves": "Saves",
+  "manager.import": "Import",
+  "manager.unknownGame": "Unknown game",
+  "manager.locations": "Locations",
+  "manager.categories": "Categories",
+  "manager.presets": "Presets",
+  "manager.notes": "Notes",
+  "manager.importConfirm":
+    "Import selected games? This will overwrite all data for all selected games.",
+
+  "toast.error": "Error",
+  "toast.success": "Success",
+  "toast.profilesGet": "Failed to get profiles",
+  "toast.profileAdd": "Failed to add guest profile",
+  "toast.profileDelete": "Failed to delete guest profile",
+  "toast.profileActivate": "Failed to activate profile",
+  "toast.infoGet": "Failed to get info",
+  "toast.statusFetch": "Failed to fetch FMG profile status",
+  "toast.pageTypeFetch": "Failed to fetch page type",
+  "toast.managerOpen": "Failed to open data manager",
+  "toast.importOk": "Imported data from Mapgenie account",
+  "toast.importFail": "Failed to import from Mapgenie account",
+  "toast.mapCleared": "Map data cleared",
+  "toast.mapClearFail": "Failed to clear map data",
+  "toast.gameCleared": "Game data cleared",
+  "toast.gameClearFail": "Failed to clear game data",
+  "toast.userExported": "User data exported",
+  "toast.userExportFail": "Failed to export user data",
+  "toast.gameExported": "Game data exported",
+  "toast.gameExportFail": "Failed to export game data",
+  "toast.googleSignIn": "Failed to sign in with Google",
+  "toast.signUp": "Failed to create account",
+  "toast.signIn": "Failed to sign in",
+  "toast.signOut": "Failed to sign out",
+  "toast.bookmarkAdd": "Failed to add bookmark",
+  "toast.bookmarkRemove": "Failed to remove bookmark",
+  "toast.bookmarkLoad": "Failed to load bookmarks",
+  "toast.enabledGet": "Failed to get extension enabled status",
+  "toast.enabledSet": "Failed to set extension enabled status",
+  "toast.versionFetch": "Failed to fetch latest version",
+  "toast.tabReload": "Failed to reload active tab",
+  "toast.connectedUpdate": "Failed to update connected status",
+  "toast.iconFont": "Failed to inject icon font",
+  "toast.gamesFetch": "Failed to fetch games from MapGenie",
+  "toast.savesRead": "Failed to read saves",
+  "toast.savesImportOk": "Selected games imported successfully",
+  "toast.savesImportFail": "Failed to import selected save",
+} as const;
+
+export type MessageKey = keyof typeof en;
+
+const ru: Record<MessageKey, string> = {
+  "tabs.bookmarks": "Закладки",
+  "tabs.page": "Страница",
+  "tabs.profiles": "Профили",
+  "tabs.data": "Данные",
+  "tabs.cloud": "Облако",
+
+  "header.toggle": "Включить или выключить расширение",
+  "header.reload": "Перезагрузить расширение",
+  "header.openSite": "Открыть mapgenie.io",
+  "header.close": "Закрыть попап",
+
+  "footer.connected": "подключено",
+  "footer.disconnected": "нет связи",
+  "footer.reload": "Перезагрузить страницу",
+
+  "info.pageType": "Тип страницы",
+  "info.state": "Состояние",
+  "info.userId": "ID пользователя",
+  "info.game": "Игра",
+  "info.gameId": "ID игры",
+  "info.map": "Карта",
+  "info.mapId": "ID карты",
+  "info.notLoggedIn": "Не выполнен вход",
+
+  "profiles.notLoggedIn": "Аккаунт не определён.",
+  "profiles.add": "Добавить локальный профиль",
+  "profiles.remove": "Удалить последний локальный профиль",
+  "profiles.active": "Активный",
+
+  "data.openManager": "Открыть менеджер данных",
+  "data.importFromAccount": "Импорт из аккаунта Mapgenie",
+  "data.importConfirm":
+    "Импортировать данные из аккаунта Mapgenie? Текущие данные игры будут перезаписаны.",
+  "data.exportAll": "Экспорт всех игр",
+  "data.exportAllConfirm": "Экспортировать все игры текущего пользователя?",
+  "data.exportGame": "Экспорт текущей игры",
+  "data.exportGameConfirm": "Экспортировать данные текущей игры?",
+  "data.clearMap": "Очистить текущую карту",
+  "data.clearMapConfirm":
+    "Удалить все отметки на текущей карте? Действие необратимо.",
+  "data.clearGame": "Очистить текущую игру",
+  "data.clearGameConfirm":
+    "Удалить все данные текущей игры? Действие необратимо.",
+
+  "cloud.notConfigured": "Облачная синхронизация не настроена в этой сборке.",
+  "cloud.activeNotLinked": "Облачный бэкап включён (аккаунт не привязан)",
+  "cloud.email": "Почта",
+  "cloud.password": "Пароль",
+  "cloud.signIn": "Войти",
+  "cloud.signUp": "Создать аккаунт",
+  "cloud.continueGoogle": "Продолжить с Google",
+  "cloud.signOut": "Выйти",
+  "cloud.hint":
+    "Данные уже автоматически копируются в облако на этом устройстве. Привязывайте Google или почту, только если хотите открывать их и на другом устройстве.",
+
+  "settings.rememberCategoryFilters": "Запоминать фильтры категорий",
+  "settings.rememberFoundLocationsShown": "Запоминать показ найденных мест",
+  "settings.showNotesOnLoad": "Показывать заметки при загрузке",
+  "settings.rememberMapType": "Запоминать тип карты",
+  "settings.rememberInteriorsOverlay": "Запоминать слой интерьеров",
+  "settings.rememberTagFilters": "Запоминать фильтры тегов",
+  "settings.swapTileCoordinates": "Поменять координаты тайлов X/Y",
+
+  "notice.mapLoadError":
+    "FMG не удалось загрузить данные запрошенной карты. Сохранённый прогресс не изменён.",
+  "notice.retry": "Повторить",
+  "notice.openOriginal": "Открыть исходную карту",
+  "notice.proMarkers":
+    "MapGenie больше не отправляет маркеры PRO-карт бесплатным аккаунтам, поэтому карта открывается без них. Сохранённый прогресс не изменён.",
+  "notice.close": "Закрыть",
+
+  "loading.initializing": "FMG запускается...",
+
+  "language.label": "Язык",
+  "language.en": "English",
+  "language.ru": "Русский",
+
+  "manager.saves": "Сохранения",
+  "manager.import": "Импорт",
+  "manager.unknownGame": "Неизвестная игра",
+  "manager.locations": "Локации",
+  "manager.categories": "Категории",
+  "manager.presets": "Пресеты",
+  "manager.notes": "Заметки",
+  "manager.importConfirm":
+    "Импортировать выбранные игры? Данные всех выбранных игр будут перезаписаны.",
+
+  "toast.error": "Ошибка",
+  "toast.success": "Готово",
+  "toast.profilesGet": "Не удалось получить профили",
+  "toast.profileAdd": "Не удалось добавить локальный профиль",
+  "toast.profileDelete": "Не удалось удалить локальный профиль",
+  "toast.profileActivate": "Не удалось переключить профиль",
+  "toast.infoGet": "Не удалось получить сведения о странице",
+  "toast.statusFetch": "Не удалось получить статус профиля",
+  "toast.pageTypeFetch": "Не удалось определить тип страницы",
+  "toast.managerOpen": "Не удалось открыть менеджер данных",
+  "toast.importOk": "Данные импортированы из аккаунта Mapgenie",
+  "toast.importFail": "Не удалось импортировать из аккаунта Mapgenie",
+  "toast.mapCleared": "Данные карты очищены",
+  "toast.mapClearFail": "Не удалось очистить данные карты",
+  "toast.gameCleared": "Данные игры очищены",
+  "toast.gameClearFail": "Не удалось очистить данные игры",
+  "toast.userExported": "Данные пользователя экспортированы",
+  "toast.userExportFail": "Не удалось экспортировать данные пользователя",
+  "toast.gameExported": "Данные игры экспортированы",
+  "toast.gameExportFail": "Не удалось экспортировать данные игры",
+  "toast.googleSignIn": "Не удалось войти через Google",
+  "toast.signUp": "Не удалось создать аккаунт",
+  "toast.signIn": "Не удалось войти",
+  "toast.signOut": "Не удалось выйти",
+  "toast.bookmarkAdd": "Не удалось добавить закладку",
+  "toast.bookmarkRemove": "Не удалось удалить закладку",
+  "toast.bookmarkLoad": "Не удалось загрузить закладки",
+  "toast.enabledGet": "Не удалось получить состояние расширения",
+  "toast.enabledSet": "Не удалось изменить состояние расширения",
+  "toast.versionFetch": "Не удалось получить номер версии",
+  "toast.tabReload": "Не удалось перезагрузить вкладку",
+  "toast.connectedUpdate": "Не удалось обновить состояние связи",
+  "toast.iconFont": "Не удалось загрузить шрифт иконок",
+  "toast.gamesFetch": "Не удалось получить список игр с MapGenie",
+  "toast.savesRead": "Не удалось прочитать сохранения",
+  "toast.savesImportOk": "Выбранные игры импортированы",
+  "toast.savesImportFail": "Не удалось импортировать сохранение",
+};
+
+const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, ru };
+
+const listeners = new Set<() => void>();
+
+const isLocale = (value: unknown): value is Locale =>
+  value === "en" || value === "ru";
+
+const detectLocale = (): Locale => {
+  // A language the page script was told about by the content script wins.
+  try {
+    const fromDataset = document.documentElement?.dataset?.[LOCALE_DATASET_KEY];
+    if (isLocale(fromDataset)) return fromDataset;
+  } catch {
+    // No DOM (unlikely) - fall through.
+  }
+
+  try {
+    const languages = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language];
+    for (const language of languages) {
+      const lower = String(language ?? "").toLowerCase();
+      if (lower.startsWith("ru")) return "ru";
+      if (lower.startsWith("en")) return "en";
+    }
+  } catch {
+    // No navigator - fall through to the default.
+  }
+
+  return "en";
+};
+
+let locale: Locale = detectLocale();
+
+export const getLocale = (): Locale => locale;
+
+export const t = (
+  key: MessageKey,
+  params?: Record<string, string | number>
+): string => {
+  let message = dictionaries[locale][key] ?? dictionaries.en[key] ?? key;
+  if (params) {
+    for (const [name, value] of Object.entries(params)) {
+      message = message.replace(new RegExp(`\\{${name}\\}`, "g"), String(value));
+    }
+  }
+  return message;
+};
+
+export const subscribeLocale = (callback: () => void) => {
+  listeners.add(callback);
+  return () => listeners.delete(callback);
+};
+
+/**
+ * Stores the explicit choice where every context can see it: extension
+ * storage for the popup, and the `data-fmg-locale` attribute for the page
+ * script (set by the content script on every navigation).
+ */
+export const setLocale = async (next: Locale): Promise<void> => {
+  locale = next;
+
+  try {
+    document.documentElement.dataset[LOCALE_DATASET_KEY] = next;
+  } catch {
+    // Not in a document; storage below is enough.
+  }
+
+  try {
+    await browser.storage.local.set({ [LOCALE_STORAGE_KEY]: next });
+  } catch {
+    // The page's main world has no extension storage; the attribute covers it.
+  }
+
+  listeners.forEach((listener) => listener());
+};
+
+/**
+ * Reads the explicit choice, if any, and applies it. Called once per context
+ * before anything renders. Falls back silently to the detected language.
+ */
+export const initLocale = async (): Promise<Locale> => {
+  try {
+    const stored = await browser.storage.local.get(LOCALE_STORAGE_KEY);
+    const value = stored?.[LOCALE_STORAGE_KEY];
+    if (isLocale(value)) locale = value;
+  } catch {
+    // No extension storage in this context.
+  }
+
+  return locale;
+};

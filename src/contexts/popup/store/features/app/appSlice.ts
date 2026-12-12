@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { compareVersions, displayVersion } from "@/common/version";
 import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
+import { t } from "@/common/i18n";
 
 export interface AppState {
   version: string;
@@ -38,7 +39,7 @@ export const fetchIsAppEnabledAsync = createAppAsyncThunk<boolean>(
     try {
       return services.background.getExtensionEnabled();
     } catch (e) {
-      toastr.error("Error", "Failed to get extension enabled status");
+      toastr.error(t("toast.error"), t("toast.enabledGet"));
       logger.error("Failed to get is extension enabled status", e);
       return false;
     }
@@ -51,7 +52,7 @@ export const setIsAppEnabledAsync = createAppAsyncThunk<void, boolean>(
     try {
       await services.background.setExtensionEnabled(enabled);
     } catch (e) {
-      toastr.error("Error", "Failed to set extension enabled status");
+      toastr.error(t("toast.error"), t("toast.enabledSet"));
       logger.error("Failed to set is extension enabled status", e);
     }
   }
@@ -78,7 +79,7 @@ export const fetchLatestVersionAsync = createAppAsyncThunk<string>(
 
       return json.tag_name.replace(/^v/, "").replace(/-[\w]+(\.\d+)?$/, "");
     } catch (e) {
-      toastr.error("Error", "Failed to fetch latest version");
+      toastr.error(t("toast.error"), t("toast.versionFetch"));
       logger.error("Failed to fetch latest version", e);
       return selectAppVersion(getState());
     }
@@ -91,7 +92,7 @@ export const reloadActiveTabAsync = createAppAsyncThunk<void>(
     try {
       await services.background.reloadActiveTab();
     } catch (e) {
-      toastr.error("Error", "Failed to reload active tab");
+      toastr.error(t("toast.error"), t("toast.tabReload"));
       logger.error("Failed to reload active tab", e);
     }
   }
@@ -103,7 +104,7 @@ export const updateConnectedStatusAsync = createAppAsyncThunk(
     try {
       await services.page.ping();
     } catch (e) {
-      toastr.error("Error", "Failed to update connected status");
+      toastr.error(t("toast.error"), t("toast.connectedUpdate"));
       logger.error("Failed to update connected status", e);
       throw e;
     }
@@ -116,7 +117,7 @@ export const injectIconFontAsync = createAppAsyncThunk(
     try {
       await injectStyle("/assets/fmg-icons.css");
     } catch (e) {
-      toastr.error("Error", "Failed to inject icon font");
+      toastr.error(t("toast.error"), t("toast.iconFont"));
       logger.error("Failed to inject icon font", e);
     }
   }

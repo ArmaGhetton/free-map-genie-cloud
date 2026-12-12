@@ -37,7 +37,7 @@ const openPopupFrame = async (page: Page, extensionId: string) => {
     document.body.appendChild(frame);
   }, extensionId);
   const frame = page.frameLocator("#fmg-popup");
-  await frame.getByTitle("profiles").waitFor({ timeout: 15000 });
+  await frame.locator('[data-tab="profiles"]').waitFor({ timeout: 15000 });
   return frame;
 };
 
@@ -53,7 +53,7 @@ const openPopupWhen = async (
   for (let attempt = 0; attempt < 6; attempt++) {
     await page.evaluate(() => document.getElementById("fmg-popup")?.remove());
     const frame = await openPopupFrame(page, extensionId);
-    await frame.getByTitle(tab).click();
+    await frame.locator(`[data-tab="${tab}"]`).click();
     await page.waitForTimeout(1500);
     if (await ready(frame).catch(() => false)) return frame;
     await page.waitForTimeout(2500);

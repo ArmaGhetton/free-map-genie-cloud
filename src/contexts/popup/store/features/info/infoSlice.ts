@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
+import { t } from "@/common/i18n";
 
 export interface InfoState {
   data: Record<string, any>;
@@ -18,7 +19,7 @@ export const getInfoAsync = createAppAsyncThunk<Record<string, any>, void>(
     try {
       return services.page.getInfo();
     } catch (e) {
-      toastr.error("Error", "Failed to get info");
+      toastr.error(t("toast.error"), t("toast.infoGet"));
       logger.error("Failed to get info", e);
       return {};
     }

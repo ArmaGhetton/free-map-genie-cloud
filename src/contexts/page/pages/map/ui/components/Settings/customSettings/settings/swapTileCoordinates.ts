@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class SwapTileCoordinatesSetting extends CustomSetting {
-  public readonly label = "Swap Map Tile X/Y";
+  public get label() {
+    return t("settings.swapTileCoordinates");
+  }
 
   private setting?: StorageEntry<boolean>;
 

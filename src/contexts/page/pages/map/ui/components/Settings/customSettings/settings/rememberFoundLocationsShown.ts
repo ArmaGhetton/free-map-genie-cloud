@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class RememberFoundLocationsShownSetting extends CustomSetting {
-  public readonly label = "Remember Found Locations Shown";
+  public get label() {
+    return t("settings.rememberFoundLocationsShown");
+  }
 
   private setting!: StorageEntry<boolean>;
 

@@ -2,6 +2,10 @@ import "@/common/messaging/contexts/contentScript";
 
 import { ExtensionSettings } from "@/common/extension/settings";
 import { getPageType } from "@/common/mapgenie";
+import {
+  LOCALE_DATASET_KEY,
+  LOCALE_STORAGE_KEY,
+} from "@/common/i18n";
 
 import { Popup } from "./ui/Popup";
 
@@ -48,6 +52,18 @@ export default defineContentScript({
 
     await extension.mountLoadingOverlay();
     await extension.mountPopup();
+
+    // The page script runs in the page's main world, where extension storage
+    // is not available. Hand the chosen language over through the shared DOM.
+    try {
+      const stored = await browser.storage.local.get(LOCALE_STORAGE_KEY);
+      const value = stored?.[LOCALE_STORAGE_KEY];
+      if (value === "en" || value === "ru") {
+        document.documentElement.dataset[LOCALE_DATASET_KEY] = value;
+      }
+    } catch (err) {
+      logger.debug("Could not read the selected language.", err);
+    }
 
     await injectScript("/page.js");
   },

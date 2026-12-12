@@ -4,6 +4,7 @@ import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
 
 import type { PageType } from "@/common/mapgenie";
+import { t } from "@/common/i18n";
 
 const saveHelper = new SaveHelper();
 
@@ -41,7 +42,7 @@ export const fetchDataStatusAsync = createAppAsyncThunk<DataStatus, void>(
     try {
       hasActiveProfile = (await services.backend.getActiveProfile()) !== null;
     } catch (e) {
-      toastr.error("Error", "Failed to fetch FMG profile status");
+      toastr.error(t("toast.error"), t("toast.statusFetch"));
       logger.error("Failed to fetch FMG profile status", e);
     }
 
@@ -55,7 +56,7 @@ export const fetchPageTypeAsync = createAppAsyncThunk<PageType, void>(
     try {
       return services.page.getPageType();
     } catch (e) {
-      toastr.error("Error", "Failed to fetch page type");
+      toastr.error(t("toast.error"), t("toast.pageTypeFetch"));
       logger.error("Failed to fetch page type", e);
       return "unknown";
     }
@@ -68,7 +69,7 @@ export const openDataManagerAsync = createAppAsyncThunk<void, void>(
     try {
       await services.background.openDataManager();
     } catch (e) {
-      toastr.error("Error", "Failed to open data manager");
+      toastr.error(t("toast.error"), t("toast.managerOpen"));
       logger.error("Failed to open data manager", e);
     }
   }
@@ -80,9 +81,9 @@ export const importFromMapgenieAccountAsync = createAppAsyncThunk<void, void>(
     try {
       await services.client.importFromMapgenieAccount();
       await services.background.reloadActiveTab();
-      toastr.success("Success", "Imported data from Mapgenie account");
+      toastr.success(t("toast.success"), t("toast.importOk"));
     } catch (e) {
-      toastr.error("Error", "Failed to import from Mapgenie account");
+      toastr.error(t("toast.error"), t("toast.importFail"));
       logger.error("Failed to import from Mapgenie account", e);
     }
   }
@@ -94,9 +95,9 @@ export const clearMapDataAsync = createAppAsyncThunk<void, void>(
     try {
       await services.client.clearMap();
       await services.background.reloadActiveTab();
-      toastr.success("Success", "Map data cleared");
+      toastr.success(t("toast.success"), t("toast.mapCleared"));
     } catch (e) {
-      toastr.error("Error", "Failed to clear map data");
+      toastr.error(t("toast.error"), t("toast.mapClearFail"));
       logger.error("Failed to clear map data", e);
     }
   }
@@ -108,9 +109,9 @@ export const clearGameDataAsync = createAppAsyncThunk<void, void>(
     try {
       await services.client.clearGame();
       await services.background.reloadActiveTab();
-      toastr.success("Success", "Game data cleared");
+      toastr.success(t("toast.success"), t("toast.gameCleared"));
     } catch (e) {
-      toastr.error("Error", "Failed to clear game data");
+      toastr.error(t("toast.error"), t("toast.gameClearFail"));
       logger.error("Failed to clear game data", e);
     }
   }
@@ -123,9 +124,9 @@ export const exportUserDataAsync = createAppAsyncThunk<void, void>(
       const { userId, games } = await services.backend.exportActiveUser();
       const file = saveHelper.write(userId, games);
       saveHelper.download(file);
-      toastr.success("Success", "User data exported");
+      toastr.success(t("toast.success"), t("toast.userExported"));
     } catch (e) {
-      toastr.error("Error", "Failed to export user data");
+      toastr.error(t("toast.error"), t("toast.userExportFail"));
       logger.error("Failed to export user data", e);
     }
   }
@@ -138,9 +139,9 @@ export const exportGameDataAsync = createAppAsyncThunk<void, void>(
       const { userId, games } = await services.client.export();
       const file = saveHelper.write(userId, games);
       saveHelper.download(file);
-      toastr.success("Success", "Game data exported");
+      toastr.success(t("toast.success"), t("toast.gameExported"));
     } catch (e) {
-      toastr.error("Error", "Failed to export game data");
+      toastr.error(t("toast.error"), t("toast.gameExportFail"));
       logger.error("Failed to export game data", e);
     }
   }

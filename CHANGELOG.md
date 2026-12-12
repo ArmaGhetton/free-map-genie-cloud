@@ -12,6 +12,23 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-12
+
+### Added
+
+- The interface is available in Russian and English: popup tabs, buttons and
+  confirmations, the page info panel, cloud sign-in, map settings, map load
+  notices, the data manager and error toasts.
+- A language switcher in the popup header (`RU` / `EN`). The choice is stored
+  and also applies to notices on map pages. Without a choice, the browser
+  language decides.
+
+### Changed
+
+- Tab tooltips now come from the translation layer. The technical tab name
+  stays on the element as `data-tab`, so scripts and tests do not depend on
+  the wording.
+
 ## [3.0.26] - 2026-12-12
 
 ### Changed
@@ -152,7 +169,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
 [3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
 [3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25
 [3.0.24]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.24-cloud

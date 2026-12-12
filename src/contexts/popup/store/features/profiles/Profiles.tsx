@@ -8,6 +8,8 @@ import {
   deleteGuestProfileAsync,
 } from "./profilesSlice";
 
+import { useI18n } from "@/common/i18n/react";
+
 import style from "./Profiles.module.scss";
 
 import { Loading } from "@/components/Loading";
@@ -18,6 +20,7 @@ export const Profiles = ({}: Profiles.Props) => {
   const dispatch = useAppDispatch();
   const profiles = useAppSelector(selectProfiles);
   const loading = useAppSelector(selectProfilesLoading);
+  const { t } = useI18n();
 
   React.useEffect(() => {
     dispatch(getProfilesAsync());
@@ -26,7 +29,7 @@ export const Profiles = ({}: Profiles.Props) => {
   return (
     <Loading loading={loading} spinnerSize={"2rem"}>
       <ScrollContainer className={style.profiles}>
-        {profiles.length === 0 && <p>User not logged in.</p>}
+        {profiles.length === 0 && <p>{t("profiles.notLoggedIn")}</p>}
         {profiles.map((profile) => (
           <Profile key={profile.id} profile={profile} />
         ))}
@@ -35,12 +38,14 @@ export const Profiles = ({}: Profiles.Props) => {
             <button
               id={style.addProfileButton}
               onClick={() => dispatch(addGuestProfileAsync())}
+              title={t("profiles.add")}
             >
               <FontIcon icon="plus" />
             </button>
             <button
               id={style.deleteProfileButton}
               onClick={() => dispatch(deleteGuestProfileAsync())}
+              title={t("profiles.remove")}
             >
               <FontIcon icon="minus" />
             </button>

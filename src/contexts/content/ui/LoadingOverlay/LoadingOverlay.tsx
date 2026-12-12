@@ -1,4 +1,5 @@
 import { IsolatedComponent } from "@/common/ui";
+import { t } from "@/common/i18n";
 import { Spinner } from "@/components/Spinner";
 import { ScrollLock } from "@/components/ScrollLock";
 
@@ -6,7 +7,8 @@ import style from "./LoadingOverlay.module.scss";
 
 export namespace LoadingOverlay {
   export interface Props {
-    message: string;
+    /** Defaults to the translated "initializing" message. */
+    message?: string;
   }
 }
 
@@ -31,7 +33,7 @@ export class LoadingOverlay extends IsolatedComponent<LoadingOverlay.Props> {
   }
 
   public render() {
-    const { message } = this.props;
+    const message = this.props.message ?? t("loading.initializing");
 
     if (this.isMini()) {
       return null;

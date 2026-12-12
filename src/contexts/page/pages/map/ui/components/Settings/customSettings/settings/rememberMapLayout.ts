@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class RememberMapTypeSetting extends CustomSetting {
-  public readonly label = "Remember Map Type";
+  public get label() {
+    return t("settings.rememberMapType");
+  }
 
   private setting!: StorageEntry<string>;
 

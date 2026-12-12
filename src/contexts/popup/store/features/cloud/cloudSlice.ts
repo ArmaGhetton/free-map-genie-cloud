@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
+import { t } from "@/common/i18n";
 
 export interface CloudUser {
   uid: string;
@@ -50,7 +51,7 @@ export const fetchCloudStatusAsync = createAppAsyncThunk<
         const user = await services.backend.cloudSignInWithGoogle(pendingToken);
         return { configured, user };
       } catch (e) {
-        toastr.error("Error", "Failed to sign in with Google");
+        toastr.error(t("toast.error"), t("toast.googleSignIn"));
         logger.error("Failed to finish the Google sign-in", e);
       }
     }
@@ -70,7 +71,7 @@ export const cloudSignUpAsync = createAppAsyncThunk<
   try {
     return await services.backend.cloudSignUp(email, password);
   } catch (e) {
-    toastr.error("Error", "Failed to create account");
+    toastr.error(t("toast.error"), t("toast.signUp"));
     logger.error("Failed to sign up", e);
     return undefined;
   }
@@ -83,7 +84,7 @@ export const cloudSignInAsync = createAppAsyncThunk<
   try {
     return await services.backend.cloudSignIn(email, password);
   } catch (e) {
-    toastr.error("Error", "Failed to sign in");
+    toastr.error(t("toast.error"), t("toast.signIn"));
     logger.error("Failed to sign in", e);
     return undefined;
   }
@@ -98,7 +99,7 @@ export const cloudSignInWithGoogleAsync = createAppAsyncThunk<
     await takePendingGoogleToken();
     return await services.backend.cloudSignInWithGoogle(accessToken);
   } catch (e) {
-    toastr.error("Error", "Failed to sign in with Google");
+    toastr.error(t("toast.error"), t("toast.googleSignIn"));
     logger.error("Failed to sign in with Google", e);
     return undefined;
   }
@@ -111,7 +112,7 @@ export const cloudSignOutAsync = createAppAsyncThunk<
   try {
     return (await services.backend.cloudSignOut()) ?? undefined;
   } catch (e) {
-    toastr.error("Error", "Failed to sign out");
+    toastr.error(t("toast.error"), t("toast.signOut"));
     logger.error("Failed to sign out", e);
     return undefined;
   }

@@ -3,6 +3,7 @@ import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
 
 import type { Bookmark as BookmarkInfo } from "@/common/bookmark";
+import { t } from "@/common/i18n";
 
 export { BookmarkInfo };
 
@@ -27,7 +28,7 @@ export const addBookmarkAsync = createAppAsyncThunk<BookmarkInfo, void>(
 
       return bookmark;
     } catch (e) {
-      toastr.error("Error", "Failed to add bookmark");
+      toastr.error(t("toast.error"), t("toast.bookmarkAdd"));
       logger.error("Failed to add bookmark", e);
       throw e;
     }
@@ -40,7 +41,7 @@ export const removeBookmarkAsync = createAppAsyncThunk<void, string>(
     try {
       await services.backend.deleteBookmark(url);
     } catch (e) {
-      toastr.error("Error", "Failed to remove bookmark");
+      toastr.error(t("toast.error"), t("toast.bookmarkRemove"));
       logger.error("Failed to remove bookmark", e);
     }
   }
@@ -52,7 +53,7 @@ export const loadBookmarksAsync = createAppAsyncThunk<BookmarkInfo[], void>(
     try {
       return await services.backend.getBookmarks();
     } catch (e) {
-      toastr.error("Error", "Failed to load bookmarks");
+      toastr.error(t("toast.error"), t("toast.bookmarkLoad"));
       logger.error("Failed to load bookmarks", e);
       return [];
     }

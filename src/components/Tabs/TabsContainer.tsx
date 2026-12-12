@@ -7,6 +7,7 @@ export type TabViewElement = React.ReactElement<TabView.Props, typeof TabView>;
 export const TabsContainer = (props: TabsContainer.Props) => {
   const pages = React.Children.map(props.children ?? [], (child) => ({
     name: child.props.name,
+    label: child.props.label,
     icon: child.props.icon,
   }));
 
@@ -21,6 +22,7 @@ export const TabsContainer = (props: TabsContainer.Props) => {
           <Tab
             key={page.name}
             name={page.name}
+            label={page.label}
             icon={page.icon}
             selected={page.name === currentPageName}
             onClick={(name) => setCurrentPageName(name)}

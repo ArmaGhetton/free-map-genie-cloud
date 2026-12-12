@@ -4,6 +4,8 @@ import {
   injectIconFontAsync,
 } from "./store/features/app/appSlice";
 
+import { useI18n } from "@/common/i18n/react";
+
 import style from "./App.module.scss";
 
 import { TabsContainer, TabView } from "@/components/Tabs";
@@ -21,6 +23,7 @@ import { Cloud } from "./store/features/cloud/Cloud";
 function App() {
   const dispatch = useAppDispatch();
   const loading = useAppSelector(selectAppLoading);
+  const { t } = useI18n();
 
   React.useEffect(() => {
     dispatch(injectIconFontAsync());
@@ -40,19 +43,19 @@ function App() {
         <div className={style.container}>
           <Header />
           <TabsContainer>
-            <TabView name="bookmarks" icon="bookmark">
+            <TabView name="bookmarks" label={t("tabs.bookmarks")} icon="bookmark">
               <Bookmarks />
             </TabView>
-            <TabView name="page" icon="file">
+            <TabView name="page" label={t("tabs.page")} icon="file">
               <Info />
             </TabView>
-            <TabView name="profiles" icon="user">
+            <TabView name="profiles" label={t("tabs.profiles")} icon="user">
               <Profiles />
             </TabView>
-            <TabView name="data" icon="database">
+            <TabView name="data" label={t("tabs.data")} icon="database">
               <Data />
             </TabView>
-            <TabView name="cloud" icon="cloud">
+            <TabView name="cloud" label={t("tabs.cloud")} icon="cloud">
               <Cloud />
             </TabView>
           </TabsContainer>

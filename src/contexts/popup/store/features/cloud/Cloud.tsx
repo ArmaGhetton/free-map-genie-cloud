@@ -10,6 +10,8 @@ import {
   selectCloudUser,
 } from "./cloudSlice";
 
+import { useI18n } from "@/common/i18n/react";
+
 import style from "./Cloud.module.scss";
 
 export const Cloud = ({}: Cloud.Props) => {
@@ -17,6 +19,7 @@ export const Cloud = ({}: Cloud.Props) => {
   const loading = useAppSelector(selectCloudLoading);
   const configured = useAppSelector(selectCloudConfigured);
   const user = useAppSelector(selectCloudUser);
+  const { t } = useI18n();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -51,7 +54,7 @@ export const Cloud = ({}: Cloud.Props) => {
   if (!configured && !loading) {
     return (
       <div className={style.cloud}>
-        <p className={style.hint}>Cloud sync is not configured in this build.</p>
+        <p className={style.hint}>{t("cloud.notConfigured")}</p>
       </div>
     );
   }
@@ -66,26 +69,26 @@ export const Cloud = ({}: Cloud.Props) => {
             <FontIcon icon="user" className={style.icon} />
             <span className={style.email}>{user!.email}</span>
             <Button className={style.signOutBtn} onClick={onSignOut}>
-              <FontIcon icon="logout" title="Sign out" />
+              <FontIcon icon="logout" title={t("cloud.signOut")} />
             </Button>
           </div>
         ) : (
           <>
             <div className={style.status}>
               <FontIcon icon="cloud" className={style.icon} />
-              <span className={style.email}>Cloud backup active (not linked)</span>
+              <span className={style.email}>{t("cloud.activeNotLinked")}</span>
             </div>
             <div className={style.form}>
               <input
                 type="email"
-                placeholder="Email"
+                placeholder={t("cloud.email")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
               />
               <input
                 type="password"
-                placeholder="Password"
+                placeholder={t("cloud.password")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
@@ -95,13 +98,13 @@ export const Cloud = ({}: Cloud.Props) => {
                   onClick={onSignIn}
                   disabled={submitting || !email || !password}
                 >
-                  Sign in
+                  {t("cloud.signIn")}
                 </Button>
                 <Button
                   onClick={onSignUp}
                   disabled={submitting || !email || !password}
                 >
-                  Create account
+                  {t("cloud.signUp")}
                 </Button>
               </div>
               <Button
@@ -109,13 +112,9 @@ export const Cloud = ({}: Cloud.Props) => {
                 onClick={onSignInWithGoogle}
                 disabled={submitting}
               >
-                Continue with Google
+                {t("cloud.continueGoogle")}
               </Button>
-              <p className={style.hint}>
-                Your data is already backed up to the cloud automatically on
-                this device. Link a Google or email account only if you want
-                to access it from another device too.
-              </p>
+              <p className={style.hint}>{t("cloud.hint")}</p>
             </div>
           </>
         )}

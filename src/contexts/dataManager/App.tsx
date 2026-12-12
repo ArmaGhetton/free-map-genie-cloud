@@ -1,4 +1,5 @@
 import { useAppSelector, useAppDispatch } from "./hooks";
+import { t } from "@/common/i18n";
 import {
   fetchGamesAsync,
   injectIconFontAsync,
@@ -31,7 +32,7 @@ function App() {
   return (
     <ThemeProvider theme="dark">
       <Confirm
-        message="Import selected games? This will overwrite all data for all selected games."
+        message={t("manager.importConfirm")}
         {...confirmState}
       />
       <Loading loading={loading} spinnerSize="2rem" overlay>
@@ -70,7 +71,7 @@ function App() {
                   onClick={openConfirm}
                 >
                   <FontIcon icon="upload" />
-                  <span>Import</span>
+                  <span>{t("manager.import")}</span>
                 </Button>
               </div>
             </div>

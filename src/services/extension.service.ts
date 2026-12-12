@@ -9,9 +9,7 @@ export interface ExtensionServiceOptions {
 }
 
 class ExtensionService {
-  private readonly loadingOverlay = new LoadingOverlay({
-    message: "FMG Initializing...",
-  });
+  private readonly loadingOverlay = new LoadingOverlay({});
 
   private readonly popup = new Popup({ open: false });
 

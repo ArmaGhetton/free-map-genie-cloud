@@ -9,6 +9,7 @@ import { toastr } from "react-redux-toastr";
 
 import type { Save } from "@/common/storage/saves";
 import type { UserData } from "@/common/storage";
+import { t } from "@/common/i18n";
 
 const saveHelper = new SaveHelper();
 
@@ -45,7 +46,7 @@ export const readSaves = createAppAsyncThunk(
       const saves = saveHelper.read(serializedFiles);
       return saves;
     } catch (error) {
-      toastr.error("Error", "Failed to read saves.");
+      toastr.error(t("toast.error"), t("toast.savesRead"));
       logger.error("Failed to read saves", error);
       return { saves: [], errors: {} };
     }
@@ -64,9 +65,9 @@ export const importSelectedSave = createAppAsyncThunk(
       const games = selectSelectedGames(state);
       await services.backend.import(games);
 
-      toastr.success("Success", "Selected games imported successfully.");
+      toastr.success(t("toast.success"), t("toast.savesImportOk"));
     } catch (error) {
-      toastr.error("Error", "Failed to import selected save.");
+      toastr.error(t("toast.error"), t("toast.savesImportFail"));
       logger.error("Failed to import selected save", error);
     }
   }

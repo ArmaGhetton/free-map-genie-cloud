@@ -4,6 +4,7 @@ import {
   createAppSelector,
 } from "@/contexts/dataManager/store/typed";
 import { toastr } from "react-redux-toastr";
+import { t } from "@/common/i18n";
 
 export interface AppState {
   loadingCount: number;
@@ -21,7 +22,7 @@ export const injectIconFontAsync = createAppAsyncThunk(
     try {
       await injectStyle("/assets/fmg-icons.css");
     } catch (error) {
-      toastr.error("Error", "Failed to inject icon font.");
+      toastr.error(t("toast.error"), t("toast.iconFont"));
       logger.error("Failed to inject icon font", error);
     }
   }
@@ -33,7 +34,7 @@ export const fetchGamesAsync = createAppAsyncThunk(
     try {
       return await services.mapgenie.fetchGames();
     } catch (error) {
-      toastr.error("Error", "Failed to fetch games from MapGenie.");
+      toastr.error(t("toast.error"), t("toast.gamesFetch"));
       logger.error("Failed to fetch games", error);
       return [];
     }

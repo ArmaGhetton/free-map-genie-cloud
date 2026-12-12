@@ -1,7 +1,11 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting, type StorageEntry } from "../customSetting";
 
 export class RememberToggleInteriorsOverlaySetting extends CustomSetting {
-  public readonly label = "Remember Interiors Overlay";
+  public get label() {
+    return t("settings.rememberInteriorsOverlay");
+  }
 
   private setting!: StorageEntry<boolean>;
 

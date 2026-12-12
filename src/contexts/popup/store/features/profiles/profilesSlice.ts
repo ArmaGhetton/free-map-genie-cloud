@@ -3,6 +3,7 @@ import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
 
 import type { Profile as ProfileInfo } from "@/common/profile";
+import { t } from "@/common/i18n";
 
 export type { ProfileInfo };
 
@@ -22,7 +23,7 @@ export const getProfilesAsync = createAppAsyncThunk<ProfileInfo[], void>(
     try {
       return await services.backend.getProfiles();
     } catch (e) {
-      toastr.error("Error", "Failed to get profiles");
+      toastr.error(t("toast.error"), t("toast.profilesGet"));
       logger.error("Failed to get profiles", e);
       return [];
     }
@@ -36,7 +37,7 @@ export const addGuestProfileAsync = createAppAsyncThunk<
   try {
     return await services.backend.addGuestProfile();
   } catch (e) {
-    toastr.error("Error", "Failed to add guest profile");
+    toastr.error(t("toast.error"), t("toast.profileAdd"));
     logger.error("Failed to add guest profile", e);
     return undefined;
   }
@@ -49,7 +50,7 @@ export const deleteGuestProfileAsync = createAppAsyncThunk<
   try {
     return await services.backend.deleteGuestProfile();
   } catch (e) {
-    toastr.error("Error", "Failed to delete guest profile");
+    toastr.error(t("toast.error"), t("toast.profileDelete"));
     logger.error("Failed to delete guest profile", e);
     return undefined;
   }
@@ -63,7 +64,7 @@ export const activateProfileAsync = createAppAsyncThunk<number, number>(
       await services.background.reloadActiveTab();
       return profileId;
     } catch (e) {
-      toastr.error("Error", "Failed to activate profile");
+      toastr.error(t("toast.error"), t("toast.profileActivate"));
       logger.error("Failed to activate profile", e);
       return profileId;
     }

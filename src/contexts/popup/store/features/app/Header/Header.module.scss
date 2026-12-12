@@ -49,6 +49,23 @@
     }
   }
 
+  .lang {
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--color);
+    font: inherit;
+    font-size: 0.7rem;
+    line-height: 1;
+    padding: 2px 4px;
+
+    &:hover {
+      color: var(--active);
+      border-color: var(--active);
+    }
+  }
+
   .title {
     font-size: 1.2rem;
     text-transform: uppercase;

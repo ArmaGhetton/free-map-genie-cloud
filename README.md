@@ -68,6 +68,14 @@ surviving a reload, and the popup recognising the account.
 
 Android: [Kiwi Browser](https://kiwibrowser.com) loads the Chrome zip directly.
 
+## Language
+
+The interface is available in **English** and **Russian**. Without a choice the
+extension follows your browser language. Switch it any time with the `RU` / `EN`
+button in the popup header; the choice is remembered and also applies to the
+notices shown on map pages. Strings live in `src/common/i18n/index.ts`, and a
+missing or renamed key is a type error.
+
 ## Local data and cloud backup
 
 Your marks, tracked categories, notes and presets are stored locally in the

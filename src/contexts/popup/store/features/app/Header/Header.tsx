@@ -6,6 +6,9 @@ import {
   closeWindowAsync,
 } from "../appSlice";
 
+import { useI18n } from "@/common/i18n/react";
+import { setLocale } from "@/common/i18n";
+
 import { FontIcon } from "@/components/FontIcon";
 
 import style from "./Header.module.scss";
@@ -13,6 +16,7 @@ import style from "./Header.module.scss";
 export const Header = () => {
   const dispatch = useAppDispatch();
   const enabled = useAppSelector(selectAppEnabled);
+  const { t, locale } = useI18n();
 
   React.useEffect(() => {
     dispatch(fetchIsAppEnabledAsync());
@@ -48,14 +52,14 @@ export const Header = () => {
           size="1.2rem"
           icon="power"
           onClick={toggle}
-          title="turn the extension on/off"
+          title={t("header.toggle")}
         />
         <FontIcon
           className={style.btn}
           size="1.2rem"
           icon="reload"
           onClick={reload}
-          title="reload the extension"
+          title={t("header.reload")}
         />
         <FontIcon
           className={style.btn}
@@ -63,7 +67,7 @@ export const Header = () => {
           icon="g"
           onClick={openLogoLink}
           auxClick={openLogoLink}
-          title="open mapgenio.io"
+          title={t("header.openSite")}
         />
       </div>
       <div className={style.center}>
@@ -74,12 +78,20 @@ export const Header = () => {
         </div>
       </div>
       <div className={style.right}>
+        <button
+          type="button"
+          className={style.lang}
+          onClick={() => void setLocale(locale === "ru" ? "en" : "ru")}
+          title={t("language.label")}
+        >
+          {locale === "ru" ? "RU" : "EN"}
+        </button>
         <FontIcon
           className={style.btn}
           size="1.2rem"
           icon="cross"
           onClick={close}
-          title="close popup"
+          title={t("header.close")}
         />
       </div>
     </div>

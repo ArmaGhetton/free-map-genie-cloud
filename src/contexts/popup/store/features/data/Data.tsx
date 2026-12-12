@@ -15,6 +15,8 @@ import {
 } from "./dataSlice";
 import { DataAction } from "./DataAction";
 
+import { useI18n } from "@/common/i18n/react";
+
 import style from "./Data.module.scss";
 
 export const Data = ({}: Data.Props) => {
@@ -23,6 +25,7 @@ export const Data = ({}: Data.Props) => {
   const mapgenieLoggedIn = useAppSelector(isMapgenieLoggedIn);
   const fmgProfileAvailable = useAppSelector(hasActiveProfile);
   const pageType = useAppSelector(getPageType);
+  const { t } = useI18n();
 
   const isMap = pageType === "map";
   const isGuide = pageType === "guide";
@@ -52,40 +55,40 @@ export const Data = ({}: Data.Props) => {
           disabled={!fmgProfileAvailable}
         >
           <FontIcon icon="open-new-tab" className={style.icon} />
-          <span>Open data manager</span>
+          <span>{t("data.openManager")}</span>
         </Button>
         <DataAction
-          message="Import data from your Mapgenie account? This will overwrite your current game data."
-          text="Import from Mapgenie account"
+          message={t("data.importConfirm")}
+          text={t("data.importFromAccount")}
           icon="person-import"
           action={importFromMapgenieAccountAsync}
           disabled={!importFromAccountEnabled}
         />
         <DataAction
-          message="Export all games for the current user?"
-          text="Export all games"
+          message={t("data.exportAllConfirm")}
+          text={t("data.exportAll")}
           icon="download"
           action={exportUserDataAsync}
           disabled={!exportUserEnabled}
         />
         <DataAction
-          message="Export data for the current game?"
-          text="Export current game"
+          message={t("data.exportGameConfirm")}
+          text={t("data.exportGame")}
           icon="download"
           action={exportGameDataAsync}
           disabled={!exportGameEnabled}
         />
         <DataAction
-          message="Clear all locations for the current map? This action cannot be undone."
-          text="Clear current map"
+          message={t("data.clearMapConfirm")}
+          text={t("data.clearMap")}
           type="cancel"
           icon="trash"
           action={clearMapDataAsync}
           disabled={!clearMapEnabled}
         />
         <DataAction
-          message="Clear all data for the current game? This action cannot be undone."
-          text="Clear current game"
+          message={t("data.clearGameConfirm")}
+          text={t("data.clearGame")}
           type="cancel"
           icon="trash"
           action={clearGameDataAsync}

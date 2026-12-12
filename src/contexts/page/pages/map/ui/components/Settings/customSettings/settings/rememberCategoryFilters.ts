@@ -1,3 +1,5 @@
+import { t } from "@/common/i18n";
+
 import { CustomSetting } from "../customSetting";
 
 import { Key } from "@/common/storage";
@@ -25,7 +27,9 @@ import backendService from "@/services/backend.service";
  * Genie used to do on its own.
  */
 export class RememberCategoryFiltersSetting extends CustomSetting {
-  public readonly label = "Remember Category Filters";
+  public get label() {
+    return t("settings.rememberCategoryFilters");
+  }
 
   private readonly backend = backendService.use();
 

@@ -7,6 +7,8 @@ import { store } from "./store";
 import { Provider } from "react-redux";
 import ReduxToastr from "react-redux-toastr";
 
+import { initLocale } from "@/common/i18n";
+
 import "react-redux-toastr/lib/css/react-redux-toastr.min.css";
 import "./style.css";
 
@@ -30,18 +32,25 @@ $(function () {
   }
 });
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-    <ReduxToastr
-      position="top-right"
-      transitionIn="fadeIn"
-      transitionOut="fadeOut"
-      closeOnToastrClick={false}
-      timeOut={4000}
-      newestOnTop={false}
-    />
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  </Provider>
-);
+const render = () =>
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <Provider store={store}>
+      <ReduxToastr
+        position="top-right"
+        transitionIn="fadeIn"
+        transitionOut="fadeOut"
+        closeOnToastrClick={false}
+        timeOut={4000}
+        newestOnTop={false}
+      />
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    </Provider>
+  );
+
+// The popup is small and the read is one storage round trip: render once the
+// language is known so the first paint is already in the right language.
+initLocale()
+  .catch(() => undefined)
+  .finally(render);

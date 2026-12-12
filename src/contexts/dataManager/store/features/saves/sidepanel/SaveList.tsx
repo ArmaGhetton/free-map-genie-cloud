@@ -4,6 +4,7 @@ import { selectSaves } from "../savesSlice";
 import { SaveEntry } from "./SaveEntry";
 
 import style from "./SaveList.module.scss";
+import { t } from "@/common/i18n";
 
 export const SaveList = ({}: SaveList.Props) => {
   const saves = useAppSelector(selectSaves);
@@ -11,7 +12,7 @@ export const SaveList = ({}: SaveList.Props) => {
   return (
     <>
       <div className={style.header}>
-        <h2>Saves</h2>
+        <h2>{t("manager.saves")}</h2>
       </div>
       <ScrollContainer className={style.saveList}>
         {saves.map((save, i) => (
