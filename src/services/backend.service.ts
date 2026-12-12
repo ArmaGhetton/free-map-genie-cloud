@@ -1,83 +1,100 @@
 import { nanoid } from "nanoid";
 import { DexieDatabase } from "@/common/storage/databases";
 import { Migrator } from "@/common/storage/migrator";
-import { CloudSync } from "@/common/storage/cloud/sync";
+import { DriveSync } from "@/common/storage/cloud/driveSync";
+import { ExtensionSettings } from "@/common/extension/settings";
 import { createService, type ProxiedObject } from "@/common/messaging";
 import { getAuthToken, setAuthToken } from "@/common/mapgenie";
 
+import backgroundService from "./background.service";
 import mapgenieService from "./mapgenie.service";
 
 import { Key } from "@/common/storage";
 import type { UserData } from "@/common/storage";
 import type { Bookmark } from "@/common/bookmark";
-import type { CloudUser } from "@/common/firebase/auth";
+import type { DriveStatus } from "@/common/storage/cloud/driveSync";
 
 class BackendService {
   private readonly migrator = new Migrator();
   private readonly database = new DexieDatabase();
 
   private readonly mapgenie = mapgenieService.use();
+  private readonly background = backgroundService.use();
 
-  // Mirrors the Dexie-backed data to Firestore, keyed by game, so it
-  // survives the local browser storage being cleared. See
-  // src/common/storage/cloud/sync.ts for the sync strategy.
-  private readonly cloudSync = new CloudSync(
-    (key) => this.database.getData(key),
-    (key, data) => this.database.setData(key, data),
-    (key) => this.database.categoryFilters.get(key),
-    (key, filters) => this.database.categoryFilters.set(key, filters)
+  // Mirrors the active profile to a JSON file in the user's own Google Drive.
+  // Local IndexedDB is still the source of truth; this is a copy they own.
+  private readonly driveSync = new DriveSync(
+    () => this.getSnapshot(),
+    (userId, games) => this.restoreSnapshot(userId, games)
   );
 
-  public cloudIsConfigured() {
-    return this.cloudSync.isConfigured();
+  private async getSnapshot() {
+    const active = await this.database.profiles.getActive();
+    const userId = active?.id ?? 0;
+    const games = userId
+      ? await this.database.export(userId)
+      : {};
+
+    return { userId, games };
   }
 
-  public cloudGetUser(): Promise<CloudUser | null> {
-    return this.cloudSync.getUser();
+  private async restoreSnapshot(
+    userId: number,
+    games: Record<string, UserData>
+  ) {
+    await this.database.import(userId, games as Record<number, UserData>);
   }
 
-  public async cloudSignUp(email: string, password: string) {
-    const user = await this.cloudSync.signUp(email, password);
-    await this.pushAllLocalDataToCloud();
-    return user;
+  public async driveIsConfigured() {
+    return Boolean(await ExtensionSettings.driveClientId.getValue());
   }
 
-  public async cloudSignIn(email: string, password: string) {
-    const user = await this.cloudSync.signIn(email, password);
-    await this.pushAllLocalDataToCloud();
-    return user;
+  public async driveSetClientId(clientId: string) {
+    await ExtensionSettings.driveClientId.setValue(clientId.trim());
   }
 
-  public async cloudSignInWithGoogle(accessToken: string) {
-    const user = await this.cloudSync.signInWithGoogle(accessToken);
-    await this.pushAllLocalDataToCloud();
-    return user;
+  public async driveStatus(): Promise<DriveStatus> {
+    return this.driveSync.status(await this.driveIsConfigured());
   }
 
-  // Right after linking/signing into a real account, push everything
-  // already stored locally, for every profile and every game, instead of
-  // waiting for the next edit. Otherwise data you already had before
-  // linking would just sit unsynced until you happened to mark something
-  // new. Each local profile (the real MapGenie account, plus any local
-  // Guest profiles) gets its own branch in the cloud, so this never mixes
-  // one profile's data into another's.
-  private async pushAllLocalDataToCloud() {
-    const profiles = await this.database.profiles.get();
-
-    await Promise.all(
-      profiles.map(async (profile) => {
-        const games = await this.database.export(profile.id);
-        await Promise.all(
-          Object.keys(games).map((gameId) =>
-            this.cloudSync.pushNow(new Key(Number(gameId), profile.id))
-          )
-        );
-      })
-    );
+  /** Opens the Google consent window and holds the token for this session. */
+  public async driveConnect(): Promise<DriveStatus> {
+    const token = await this.background.getGoogleDriveToken();
+    await this.driveSync.setToken(token);
+    return this.driveSync.status(true);
   }
 
-  public cloudSignOut() {
-    return this.cloudSync.signOut();
+  public driveDisconnect(): DriveStatus {
+    this.driveSync.clearToken();
+    return this.driveSync.status(true);
+  }
+
+  public async driveSaveNow(): Promise<DriveStatus> {
+    await this.driveSync.saveNow();
+    return this.driveSync.status(true);
+  }
+
+  public async driveCheck() {
+    await this.driveSync.check();
+    return this.driveSync.status(true);
+  }
+
+  public async driveLoadNow() {
+    const info = await this.driveSync.loadNow();
+    return { info, status: this.driveSync.status(true) };
+  }
+
+  /** Used by the popup to build a file the user saves to their own disk. */
+  public async exportActiveUser(gameId?: number) {
+    const user = await this.database.profiles.getActive();
+    if (user === null) {
+      throw new Error("No active user profile found");
+    }
+    return this.export(user.id, gameId);
+  }
+
+  public storageEstimate() {
+    return navigator.storage.estimate();
   }
 
   public getAuthToken() {
@@ -91,10 +108,6 @@ class BackendService {
   public async isLoggedIn() {
     if (this.getAuthToken()) return true;
     return (await this.database.profiles.getUser()) !== null;
-  }
-
-  public storageEstimate() {
-    return navigator.storage.estimate();
   }
 
   public isStoragePersisted() {
@@ -148,7 +161,7 @@ class BackendService {
       presetOrdering: [],
       presets: [],
     });
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave();
   }
 
   public async import(games: Record<number, UserData>) {
@@ -158,11 +171,7 @@ class BackendService {
     }
 
     await this.database.import(user.id, games);
-    await Promise.all(
-      Object.keys(games).map((gameId) =>
-        this.cloudSync.pushNow(new Key(Number(gameId), user.id))
-      )
-    );
+    this.driveSync.scheduleSave();
   }
 
   public async export(userId: number, gameId?: number) {
@@ -171,46 +180,36 @@ class BackendService {
     return { userId, games };
   }
 
-  public async exportActiveUser(gameId?: number) {
-    const user = await this.database.profiles.getActive();
-    if (user === null) {
-      throw new Error("No active user profile found");
-    }
-    return this.export(user.id, gameId);
-  }
-
   public async getData(key: Key) {
-    await this.cloudSync.pullIfNeeded(key);
     return this.database.getData(key);
   }
 
   // Backs the "Copy progress from the current profile" checkbox when
   // creating a MapGenie native profile (see common/mapgenie/nativeProfiles.ts).
   public async copyProfileData(fromKey: Key, toKey: Key) {
-    await this.cloudSync.pullIfNeeded(fromKey);
     const data = await this.database.getData(fromKey);
     await this.database.setData(toKey, data);
-    this.cloudSync.schedulePush(toKey);
+    this.driveSync.scheduleSave(toKey);
   }
 
   public async removeData(key: Key) {
     await this.database.removeData(key);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async markLocationFound(key: Key, locationId: number, found: boolean) {
     await this.database.locations.setFound(key, locationId, found);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async deleteLocations(key: Key, locationIds: number[]) {
     await this.database.locations.deleteIds(key, locationIds);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async trackCategory(key: Key, categoryId: number, track: boolean) {
     await this.database.categories.setTracked(key, categoryId, track);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async getCategoryFilters(key: Key) {
@@ -219,14 +218,14 @@ class BackendService {
 
   public async setCategoryFilters(key: Key, filters: Record<number, boolean>) {
     await this.database.categoryFilters.set(key, filters);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async addNote(key: Key, note: Omit<MG.Note, "id" | "created_at">) {
     const created_at = new Date().toISOString();
     const id = await this.database.notes.add(key, { ...note, created_at });
     const user_id = key.userId;
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
     return { ...note, user_id, created_at, id };
   }
 
@@ -253,7 +252,7 @@ class BackendService {
 
         await this.reorderPresets(key, [...ordering, id]);
 
-        this.cloudSync.schedulePush(key);
+        this.driveSync.scheduleSave(key);
         return { ...preset, order, id };
       }
     );
@@ -266,7 +265,7 @@ class BackendService {
 
   public async reorderPresets(key: Key, ordering: number[]) {
     await this.database.presetsOrdering.set(key, ordering);
-    this.cloudSync.schedulePush(key);
+    this.driveSync.scheduleSave(key);
   }
 
   public async getBookmarks() {

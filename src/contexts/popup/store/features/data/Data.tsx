@@ -8,6 +8,8 @@ import {
   clearGameDataAsync,
   exportUserDataAsync,
   exportGameDataAsync,
+  restoreFromFileAsync,
+  readLastBackupAt,
   isBusy,
   isMapgenieLoggedIn,
   hasActiveProfile,
@@ -25,7 +27,9 @@ export const Data = ({}: Data.Props) => {
   const mapgenieLoggedIn = useAppSelector(isMapgenieLoggedIn);
   const fmgProfileAvailable = useAppSelector(hasActiveProfile);
   const pageType = useAppSelector(getPageType);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
+  const fileInput = React.useRef<HTMLInputElement>(null);
 
   const isMap = pageType === "map";
   const isGuide = pageType === "guide";
@@ -42,21 +46,66 @@ export const Data = ({}: Data.Props) => {
     dispatch(fetchPageTypeAsync());
   }, []);
 
-  const onOpenDataManager = () => {
-    dispatch(openDataManagerAsync());
+  const lastBackup = readLastBackupAt();
+
+  const { state: restoreState, open: openRestore } = useConfirm((accepted) => {
+    if (!accepted) return;
+    fileInput.current?.click();
+  });
+
+  const onFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(restoreFromFileAsync(e.target.files));
+    // Allow picking the same file again.
+    e.target.value = "";
   };
 
   return (
     <Loading loading={busy} overlay spinnerSize="2rem">
+      <Confirm message={t("data.restoreConfirm")} {...restoreState} />
+      <input
+        ref={fileInput}
+        type="file"
+        accept="application/json"
+        style={{ display: "none" }}
+        onChange={onFilePicked}
+      />
+
       <div className={style.data}>
         <Button
           className={style.btn}
-          onClick={onOpenDataManager}
+          onClick={() => dispatch(openDataManagerAsync())}
           disabled={!fmgProfileAvailable}
         >
           <FontIcon icon="open-new-tab" className={style.icon} />
           <span>{t("data.openManager")}</span>
         </Button>
+
+        <div className={style.section}>{t("data.backupSection")}</div>
+
+        <DataAction
+          message={t("data.downloadBackupConfirm")}
+          text={t("data.downloadBackup")}
+          icon="download"
+          action={exportUserDataAsync}
+          disabled={!exportUserEnabled}
+        />
+        <Button
+          className={style.btn}
+          onClick={openRestore}
+          disabled={!fmgProfileAvailable}
+        >
+          <FontIcon icon="upload" className={style.icon} />
+          <span>{t("data.restoreBackup")}</span>
+        </Button>
+        <div className={style.hint}>
+          {t("data.lastBackup")}:{" "}
+          {lastBackup
+            ? new Date(lastBackup).toLocaleString(locale)
+            : t("cloud.never")}
+        </div>
+
+        <div className={style.section}>{t("data.cloudSection")}</div>
+
         <DataAction
           message={t("data.importConfirm")}
           text={t("data.importFromAccount")}

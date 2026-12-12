@@ -1,121 +1,119 @@
 import { useAppSelector, useAppDispatch } from "@/contexts/popup/hooks";
 import {
   fetchCloudStatusAsync,
-  cloudSignInAsync,
-  cloudSignUpAsync,
-  cloudSignInWithGoogleAsync,
-  cloudSignOutAsync,
-  selectCloudConfigured,
+  setDriveClientIdAsync,
+  connectDriveAsync,
+  disconnectDriveAsync,
+  saveToDriveAsync,
+  checkDriveAsync,
+  loadFromDriveAsync,
   selectCloudLoading,
-  selectCloudUser,
+  selectCloudStatus,
 } from "./cloudSlice";
 
 import { useI18n } from "@/common/i18n/react";
 
 import style from "./Cloud.module.scss";
 
+const formatTime = (value: number | null, never: string, locale: string) =>
+  value ? new Date(value).toLocaleString(locale) : never;
+
 export const Cloud = ({}: Cloud.Props) => {
   const dispatch = useAppDispatch();
   const loading = useAppSelector(selectCloudLoading);
-  const configured = useAppSelector(selectCloudConfigured);
-  const user = useAppSelector(selectCloudUser);
-  const { t } = useI18n();
+  const status = useAppSelector(selectCloudStatus);
+  const { t, locale } = useI18n();
 
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
+  const [clientId, setClientId] = React.useState("");
 
   React.useEffect(() => {
     dispatch(fetchCloudStatusAsync());
   }, []);
 
-  const onSignIn = async () => {
-    setSubmitting(true);
-    await dispatch(cloudSignInAsync({ email, password }));
-    setSubmitting(false);
+  const { state: confirmState, open: openConfirm } = useConfirm(
+    (accepted) => accepted && dispatch(loadFromDriveAsync())
+  );
+
+  const onSaveClientId = async () => {
+    if (!clientId.trim()) return;
+    await dispatch(setDriveClientIdAsync(clientId.trim()));
+    await dispatch(connectDriveAsync());
   };
-
-  const onSignUp = async () => {
-    setSubmitting(true);
-    await dispatch(cloudSignUpAsync({ email, password }));
-    setSubmitting(false);
-  };
-
-  const onSignInWithGoogle = async () => {
-    setSubmitting(true);
-    await dispatch(cloudSignInWithGoogleAsync());
-    setSubmitting(false);
-  };
-
-  const onSignOut = () => {
-    dispatch(cloudSignOutAsync());
-  };
-
-  if (!configured && !loading) {
-    return (
-      <div className={style.cloud}>
-        <p className={style.hint}>{t("cloud.notConfigured")}</p>
-      </div>
-    );
-  }
-
-  const linked = !!user && !user.isAnonymous;
 
   return (
     <Loading loading={loading} overlay spinnerSize="2rem">
+      <Confirm message={t("cloud.loadConfirm")} {...confirmState} />
+
       <div className={style.cloud}>
-        {linked ? (
-          <div className={style.status}>
-            <FontIcon icon="user" className={style.icon} />
-            <span className={style.email}>{user!.email}</span>
-            <Button className={style.signOutBtn} onClick={onSignOut}>
-              <FontIcon icon="logout" title={t("cloud.signOut")} />
+        {!status.configured ? (
+          <div className={style.form}>
+            <p className={style.hint}>{t("cloud.configureHint")}</p>
+            <input
+              type="text"
+              placeholder={t("cloud.clientId")}
+              value={clientId}
+              onChange={(e) => setClientId(e.target.value)}
+              spellCheck={false}
+            />
+            <Button onClick={onSaveClientId} disabled={!clientId.trim()}>
+              {t("cloud.saveClientId")}
             </Button>
           </div>
         ) : (
           <>
             <div className={style.status}>
-              <FontIcon icon="cloud" className={style.icon} />
-              <span className={style.email}>{t("cloud.activeNotLinked")}</span>
+              <FontIcon
+                icon={status.connected ? "cloud" : "user"}
+                className={style.icon}
+              />
+              <span className={style.email}>
+                {status.connected && status.email
+                  ? t("cloud.connectedAs", { email: status.email })
+                  : t("cloud.notConnected")}
+              </span>
             </div>
-            <div className={style.form}>
-              <input
-                type="email"
-                placeholder={t("cloud.email")}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-              />
-              <input
-                type="password"
-                placeholder={t("cloud.password")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-              />
+
+            <div className={style.hint}>
+              <div>
+                {t("cloud.lastSaved")}:{" "}
+                {formatTime(status.lastSavedAt, t("cloud.never"), locale)}
+              </div>
+              <div>
+                {t("cloud.lastChecked")}:{" "}
+                {formatTime(status.lastCheckedAt, t("cloud.never"), locale)}
+              </div>
+              <div>
+                {t("cloud.cloudTime")}:{" "}
+                {status.cloudSavedAt
+                  ? new Date(status.cloudSavedAt).toLocaleString(locale)
+                  : t("cloud.never")}
+              </div>
+            </div>
+
+            {status.connected ? (
               <div className={style.actions}>
-                <Button
-                  onClick={onSignIn}
-                  disabled={submitting || !email || !password}
-                >
-                  {t("cloud.signIn")}
+                <Button onClick={() => dispatch(saveToDriveAsync())}>
+                  {t("cloud.saveNow")}
                 </Button>
+                <Button onClick={() => dispatch(checkDriveAsync())}>
+                  {t("cloud.check")}
+                </Button>
+                <Button onClick={openConfirm}>{t("cloud.loadNow")}</Button>
                 <Button
-                  onClick={onSignUp}
-                  disabled={submitting || !email || !password}
+                  className={style.btn}
+                  onClick={() => dispatch(disconnectDriveAsync())}
                 >
-                  {t("cloud.signUp")}
+                  {t("cloud.disconnect")}
                 </Button>
               </div>
+            ) : (
               <Button
                 className={style.btn}
-                onClick={onSignInWithGoogle}
-                disabled={submitting}
+                onClick={() => dispatch(connectDriveAsync())}
               >
-                {t("cloud.continueGoogle")}
+                {t("cloud.connectDrive")}
               </Button>
-              <p className={style.hint}>{t("cloud.hint")}</p>
-            </div>
+            )}
           </>
         )}
       </div>

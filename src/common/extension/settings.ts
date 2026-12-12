@@ -7,4 +7,16 @@ export class ExtensionSettings {
       fallback: true,
     });
   }
+
+  /**
+   * Google OAuth client id owned by whoever build the extension. Needed for
+   * cloud backup: without it no token can be requested, so the feature stays
+   * off and everything stays local.
+   */
+  @LazyGetter()
+  public static get driveClientId() {
+    return storage.defineItem<string>("local:driveClientId", {
+      fallback: "",
+    });
+  }
 }

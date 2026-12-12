@@ -61,3 +61,24 @@
     }
   }
 }
+
+.data {
+  .section {
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-muted, #9a9a9a);
+    text-align: left;
+  }
+
+  .hint {
+    width: 100%;
+    font-size: 0.75rem;
+    color: var(--color-muted, #9a9a9a);
+    text-align: left;
+  }
+}

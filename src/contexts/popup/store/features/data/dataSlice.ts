@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { SaveHelper } from "@/common/storage/saves";
+import { SerializedFile } from "@/common/storage/saves/file";
 import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
 
@@ -7,6 +8,8 @@ import type { PageType } from "@/common/mapgenie";
 import { t } from "@/common/i18n";
 
 const saveHelper = new SaveHelper();
+
+const LAST_BACKUP_KEY = "fmg:lastBackupAt";
 
 export interface DataState {
   busy: boolean;
@@ -124,6 +127,7 @@ export const exportUserDataAsync = createAppAsyncThunk<void, void>(
       const { userId, games } = await services.backend.exportActiveUser();
       const file = saveHelper.write(userId, games);
       saveHelper.download(file);
+      localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
       toastr.success(t("toast.success"), t("toast.userExported"));
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.userExportFail"));
@@ -131,6 +135,41 @@ export const exportUserDataAsync = createAppAsyncThunk<void, void>(
     }
   }
 );
+
+export const readLastBackupAt = (): number | null => {
+  const value = localStorage.getItem(LAST_BACKUP_KEY);
+  const parsed = value ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+};
+/** Restores the active profile from a file the user picked. */
+export const restoreFromFileAsync = createAppAsyncThunk<
+  boolean,
+  FileList | null
+>("data/restoreFromFile", async (files, { extra: { services } }) => {
+  if (!files || files.length === 0) return false;
+
+  try {
+    const serialized = await Promise.all(
+      Array.from(files).map((file) => SerializedFile.fromInputFile(file))
+    );
+    const { saves } = saveHelper.read(serialized);
+    const games = saves[0]?.games;
+
+    if (!games || Object.keys(games).length === 0) {
+      throw new Error("The file contains no saved games.");
+    }
+
+    await services.backend.import(games);
+    await services.background.reloadActiveTab();
+    localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+    toastr.success(t("toast.success"), t("data.restoreOk"));
+    return true;
+  } catch (e) {
+    toastr.error(t("toast.error"), t("data.restoreFail"));
+    logger.error("Failed to restore data from a file", e);
+    return false;
+  }
+});
 
 export const exportGameDataAsync = createAppAsyncThunk<void, void>(
   "data/exportGameData",

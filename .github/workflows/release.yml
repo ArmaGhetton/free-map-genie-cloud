@@ -18,15 +18,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
-    env:
-      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-      FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
-      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-      FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
-      FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
-      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-      GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
-
     steps:
       - uses: actions/checkout@v4
 
@@ -66,9 +57,11 @@ jobs:
 
             **Что нового** — в [CHANGELOG.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.ru.md).
 
-            **Облачный бэкап** попадает в сборку, только если в репозитории
-            заданы секреты Firebase. Без них расширение работает локально.
-            Подробности — в [README.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.ru.md).
+            **Где хранятся данные.** По умолчанию только в браузере. Копию можно
+            скачать файлом на диск (вкладка «Данные») или включить облако в
+            своём Google Диске (вкладка «Облако»): вставьте Client ID своего
+            проекта Google Cloud, чужих хранилищ в сборке нет. Подробности —
+            в [README.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.ru.md).
 
             ## English
 
@@ -81,6 +74,8 @@ jobs:
 
             **What changed** — see [CHANGELOG.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.md).
 
-            **Cloud backup** is included only when this repository has
-            Firebase secrets configured. Without them the extension runs
-            local-only. See [README.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.md).
+            **Where data lives.** Local by default. You can download a backup
+            file (Data tab) or turn on cloud backup in your own Google Drive
+            (Cloud tab): paste the Client ID of your Google Cloud project, there
+            is no shared storage in the build. See
+            [README.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.md).

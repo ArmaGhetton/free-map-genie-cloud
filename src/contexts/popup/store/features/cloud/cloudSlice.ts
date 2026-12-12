@@ -3,127 +3,118 @@ import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
 import { t } from "@/common/i18n";
 
-export interface CloudUser {
-  uid: string;
-  email: string | null;
-  isAnonymous: boolean;
-}
+import type { DriveStatus } from "@/common/storage/cloud/driveSync";
 
 export interface CloudState {
-  configured: boolean;
   loading: boolean;
-  user: CloudUser | null;
+  status: DriveStatus;
 }
 
-const initialState: CloudState = {
+const emptyStatus: DriveStatus = {
   configured: false,
-  loading: true,
-  user: null,
+  connected: false,
+  email: null,
+  lastSavedAt: null,
+  lastCheckedAt: null,
+  cloudSavedAt: null,
 };
 
-// A generic "sign-in failed" toast hides the two cases people can act on: a
-// build without a Google OAuth client, and closing the Google window.
-const googleFailureMessage = (error: unknown) => {
+const initialState: CloudState = {
+  loading: true,
+  status: emptyStatus,
+};
+
+const failure = (error: unknown) => {
   const text = String(error instanceof Error ? error.message : error);
 
-  if (/not configured/i.test(text)) return t("cloud.googleNotConfigured");
-  if (/cancelled|denied|canceled/i.test(text)) return t("cloud.googleCancelled");
+  if (/client id is not set|not configured/i.test(text)) {
+    return t("cloud.googleNotConfigured");
+  }
+  if (/cancelled|denied|canceled/i.test(text)) {
+    return t("cloud.googleCancelled");
+  }
   return t("cloud.googleFailed");
 };
 
-const PENDING_KEY = "fmgPendingGoogleToken";
-
-async function takePendingGoogleToken(): Promise<string | null> {
-  try {
-    const stored = (await browser.storage.local.get(PENDING_KEY))[PENDING_KEY] as
-      | { accessToken: string; savedAt: number }
-      | undefined;
-    if (!stored) return null;
-    await browser.storage.local.remove(PENDING_KEY);
-    return Date.now() - stored.savedAt < 60_000 ? stored.accessToken : null;
-  } catch {
-    return null;
-  }
-}
-
 export const fetchCloudStatusAsync = createAppAsyncThunk<
-  { configured: boolean; user: CloudUser | null },
+  DriveStatus,
   void
 >("cloud/fetchStatus", async (_, { extra: { services } }) => {
   try {
-    const configured = await services.backend.cloudIsConfigured();
-    if (!configured) return { configured, user: null };
-
-    // A Google sign-in that was cut short because the popup closed (Firefox).
-    const pendingToken = await takePendingGoogleToken();
-    if (pendingToken) {
-      try {
-        const user = await services.backend.cloudSignInWithGoogle(pendingToken);
-        return { configured, user };
-      } catch (e) {
-        toastr.error(t("toast.error"), googleFailureMessage(e));
-        logger.error("Failed to finish the Google sign-in", e);
-      }
-    }
-
-    const user = await services.backend.cloudGetUser();
-    return { configured, user };
+    return await services.backend.driveStatus();
   } catch (e) {
-    logger.error("Failed to fetch cloud sync status", e);
-    return { configured: false, user: null };
+    logger.error("Failed to read the cloud status", e);
+    return emptyStatus;
   }
 });
 
-export const cloudSignUpAsync = createAppAsyncThunk<
-  CloudUser | undefined,
-  { email: string; password: string }
->("cloud/signUp", async ({ email, password }, { extra: { services } }) => {
-  try {
-    return await services.backend.cloudSignUp(email, password);
-  } catch (e) {
-    toastr.error(t("toast.error"), t("toast.signUp"));
-    logger.error("Failed to sign up", e);
-    return undefined;
-  }
+export const setDriveClientIdAsync = createAppAsyncThunk<
+  DriveStatus,
+  string
+>("cloud/setClientId", async (clientId, { extra: { services } }) => {
+  await services.backend.driveSetClientId(clientId);
+  return services.backend.driveStatus();
 });
 
-export const cloudSignInAsync = createAppAsyncThunk<
-  CloudUser | undefined,
-  { email: string; password: string }
->("cloud/signIn", async ({ email, password }, { extra: { services } }) => {
-  try {
-    return await services.backend.cloudSignIn(email, password);
-  } catch (e) {
-    toastr.error(t("toast.error"), t("toast.signIn"));
-    logger.error("Failed to sign in", e);
-    return undefined;
-  }
-});
-
-export const cloudSignInWithGoogleAsync = createAppAsyncThunk<
-  CloudUser | undefined,
+export const connectDriveAsync = createAppAsyncThunk<
+  DriveStatus | undefined,
   void
->("cloud/signInWithGoogle", async (_, { extra: { services } }) => {
+>("cloud/connect", async (_, { extra: { services } }) => {
   try {
-    const accessToken = await services.background.getGoogleAuthToken();
-    await takePendingGoogleToken();
-    return await services.backend.cloudSignInWithGoogle(accessToken);
+    return await services.backend.driveConnect();
   } catch (e) {
-    toastr.error(t("toast.error"), googleFailureMessage(e));
-    logger.error("Failed to sign in with Google", e);
+    toastr.error(t("toast.error"), failure(e));
+    logger.error("Failed to connect Google Drive", e);
     return undefined;
   }
 });
 
-export const cloudSignOutAsync = createAppAsyncThunk<
-  CloudUser | undefined,
+export const disconnectDriveAsync = createAppAsyncThunk<
+  DriveStatus,
   void
->("cloud/signOut", async (_, { extra: { services } }) => {
+>("cloud/disconnect", async (_, { extra: { services } }) => {
+  return services.backend.driveDisconnect();
+});
+
+export const saveToDriveAsync = createAppAsyncThunk<
+  DriveStatus | undefined,
+  void
+>("cloud/saveNow", async (_, { extra: { services } }) => {
   try {
-    return (await services.backend.cloudSignOut()) ?? undefined;
+    const status = await services.backend.driveSaveNow();
+    toastr.success(t("toast.success"), t("cloud.savedNow"));
+    return status;
   } catch (e) {
-    toastr.error(t("toast.error"), t("toast.signOut"));
-    logger.error("Failed to sign out", e);
+    toastr.error(t("toast.error"), failure(e));
+    logger.error("Failed to save to Google Drive", e);
+    return undefined;
+  }
+});
+
+export const checkDriveAsync = createAppAsyncThunk<
+  DriveStatus | undefined,
+  void
+>("cloud/check", async (_, { extra: { services } }) => {
+  try {
+    return await services.backend.driveCheck();
+  } catch (e) {
+    toastr.error(t("toast.error"), failure(e));
+    logger.error("Failed to check Google Drive", e);
+    return undefined;
+  }
+});
+
+export const loadFromDriveAsync = createAppAsyncThunk<
+  DriveStatus | undefined,
+  void
+>("cloud/loadNow", async (_, { extra: { services } }) => {
+  try {
+    const { status } = await services.backend.driveLoadNow();
+    toastr.success(t("toast.success"), t("cloud.loadedNow"));
+    return status;
+  } catch (e) {
+    toastr.error(t("toast.error"), failure(e));
+    logger.error("Failed to load from Google Drive", e);
     return undefined;
   }
 });
@@ -133,38 +124,36 @@ export const cloudSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
+    const apply = (
+      state: CloudState,
+      action: { payload?: DriveStatus }
+    ) => {
+      if (action.payload) state.status = action.payload;
+    };
+
     builder
       .addCase(fetchCloudStatusAsync.pending, (state) => {
         state.loading = true;
       })
       .addCase(fetchCloudStatusAsync.fulfilled, (state, action) => {
-        state.configured = action.payload.configured;
-        state.user = action.payload.user;
+        state.status = action.payload;
         state.loading = false;
       })
-      .addCase(cloudSignUpAsync.fulfilled, (state, action) => {
-        if (action.payload) state.user = action.payload;
-      })
-      .addCase(cloudSignInAsync.fulfilled, (state, action) => {
-        if (action.payload) state.user = action.payload;
-      })
-      .addCase(cloudSignInWithGoogleAsync.fulfilled, (state, action) => {
-        if (action.payload) state.user = action.payload;
-      })
-      .addCase(cloudSignOutAsync.fulfilled, (state, action) => {
-        state.user = action.payload ?? null;
-      });
+      .addCase(setDriveClientIdAsync.fulfilled, apply)
+      .addCase(connectDriveAsync.fulfilled, apply)
+      .addCase(disconnectDriveAsync.fulfilled, apply)
+      .addCase(saveToDriveAsync.fulfilled, apply)
+      .addCase(checkDriveAsync.fulfilled, apply)
+      .addCase(loadFromDriveAsync.fulfilled, apply);
   },
   selectors: {
-    selectCloudConfigured: (state) => state.configured,
     selectCloudLoading: (state) => state.loading,
-    selectCloudUser: (state) => state.user,
+    selectCloudStatus: (state) => state.status,
   },
 });
 
 export const {} = cloudSlice.actions;
 
-export const { selectCloudConfigured, selectCloudLoading, selectCloudUser } =
-  cloudSlice.selectors;
+export const { selectCloudLoading, selectCloudStatus } = cloudSlice.selectors;
 
 export default cloudSlice.reducer;

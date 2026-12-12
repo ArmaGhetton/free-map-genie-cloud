@@ -12,6 +12,31 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-12
+
+### Changed
+
+- **Cloud backup moved to the user's own Google Drive.** The copy is a single
+  JSON file in the Drive app folder (`appDataFolder`), reachable only by the
+  extension. No Firebase project, no shared storage and no third-party account
+  is baked into the build any more.
+- The Cloud tab asks for a Google OAuth **Client ID** instead of email/password
+  sign-in. Nothing is sent anywhere until one is configured; with no account the
+  extension stays purely local.
+
+### Added
+
+- **Save now**, **Check cloud** and **Load from cloud** buttons, with the last
+  saved, last checked and cloud-copy timestamps shown. Automatic saving a few
+  seconds after a change still happens in the background.
+- **Backup to a file**: download the active profile as JSON and restore it from
+  a file later, with the date of the last backup.
+
+### Removed
+
+- Firebase (Auth and Firestore), its configuration, `firestore.rules` and the
+  cloud-sync end-to-end test. The built package drops from 6.5 MB to 3.9 MB.
+
 ## [3.1.1] - 2026-12-12
 
 ### Fixed
@@ -186,7 +211,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
 [3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26

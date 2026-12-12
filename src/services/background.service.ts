@@ -1,5 +1,6 @@
 import { ExtensionSettings } from "@/common/extension/settings";
 import { createService, type ProxiedObject } from "@/common/messaging";
+import { DRIVE_SCOPE } from "@/common/google/drive";
 
 import { WindowManager } from "@/common/windowManager";
 
@@ -43,32 +44,22 @@ class BackgroundService {
 
   // chrome.identity is only available in privileged extension pages
   // (background, popup) — not in the content script running inside the
-  // offscreen document's iframe, where the rest of cloud sign-in actually
-  // happens. So the token is fetched here and handed to backend.cloudSignInWithGoogle.
+  // offscreen document's iframe, where the rest of cloud backup actually
+  // happens. So the token is fetched here and handed to the backend.
   //
-  // Uses launchWebAuthFlow rather than getAuthToken: getAuthToken relies on
-  // Chrome's own signed-in-profile integration and isn't implemented on
-  // Edge ("This API is not supported on Microsoft Edge"). launchWebAuthFlow
-  // is the standard WebExtensions API and works the same on Chrome, Edge,
-  // and Firefox — it just opens a normal Google OAuth consent popup instead
-  // of using the browser's native account chooser.
-  //
-  // This needs a "Web application" OAuth client (not "Chrome Extension"),
-  // e.g. the one Firebase auto-creates when you enable Google sign-in
-  // (Firebase console > Authentication > Sign-in method > Google > Web SDK
-  // configuration), with browser.identity.getRedirectURL() added to its
-  // Authorized redirect URIs in Google Cloud Console.
-  public async getGoogleAuthToken(): Promise<string> {
-    const clientId = import.meta.env.GOOGLE_OAUTH_CLIENT_ID;
+  // The OAuth client id belongs to whoever built the extension and lives in
+  // settings, so no shared/foreign project is baked into the build. The client
+  // needs the extension's redirect URI registered and the Drive appdata scope
+  // allowed; the README covers creating one.
+  public async getGoogleDriveToken(): Promise<string> {
+    const clientId = await ExtensionSettings.driveClientId.getValue();
     if (!clientId) {
-      throw new Error("GOOGLE_OAUTH_CLIENT_ID is not configured");
+      throw new Error("Google OAuth client id is not set");
     }
 
     // Firefox's redirect URL ends with "/", and Google Cloud Console won't
     // save an allizom.org redirect URI with it. Google compares the URI
-    // character by character, so send it without the slash (the browser still
-    // recognises the final redirect, its path is "/" either way). Chrome's
-    // registered URI has the slash, so it is left as it is.
+    // character by character, so it is sent without the slash there.
     const redirectUri = import.meta.env.FIREFOX
       ? browser.identity.getRedirectURL().replace(/\/$/, "")
       : browser.identity.getRedirectURL();
@@ -77,7 +68,7 @@ class BackgroundService {
     authUrl.searchParams.set("client_id", clientId);
     authUrl.searchParams.set("response_type", "token");
     authUrl.searchParams.set("redirect_uri", redirectUri);
-    authUrl.searchParams.set("scope", "openid email profile");
+    authUrl.searchParams.set("scope", DRIVE_SCOPE);
     authUrl.searchParams.set("prompt", "select_account");
 
     const redirectedTo = await browser.identity.launchWebAuthFlow({
@@ -96,13 +87,6 @@ class BackgroundService {
     if (!accessToken) {
       throw new Error("Google sign-in did not return an access token.");
     }
-
-    // Firefox closes the popup as soon as the Google window opens, which
-    // kills the code that was waiting for this token. Keep it for a minute so
-    // the popup can finish the sign-in the next time it opens.
-    await browser.storage.local.set({
-      fmgPendingGoogleToken: { accessToken, savedAt: Date.now() },
-    });
 
     return accessToken;
   }

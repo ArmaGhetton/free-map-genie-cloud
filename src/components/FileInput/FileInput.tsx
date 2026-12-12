@@ -1,3 +1,4 @@
+import { t } from "@/common/i18n";
 import { FontIcon } from "../FontIcon";
 
 import style from "./FileInput.module.scss";
@@ -23,9 +24,9 @@ export const FileInput = ({
         <FontIcon icon="upload" size="2rem" />
         {text && <p>{text}</p>}
         <div className={style.divider}></div>
-        <p>Drag & Drop {multiple ? "files" : "file"} here</p>
-        <p className={style.small}>OR</p>
-        <Button onClick={() => inputRef.current?.click()}>Browse File</Button>
+        <p>{t("fileInput.dragDrop")}</p>
+        <p className={style.small}>{t("fileInput.or")}</p>
+        <Button onClick={() => inputRef.current?.click()}>{t("fileInput.browse")}</Button>
         <input
           ref={inputRef}
           type="file"

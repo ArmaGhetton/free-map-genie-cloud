@@ -78,49 +78,56 @@ missing or renamed key is a type error.
 
 ![Russian popup](docs/screenshots/popup-ru.png)
 
-## Local data and cloud backup
+## Local data and backup
 
 Your marks, tracked categories, notes and presets are stored locally in the
 extension's IndexedDB database (`fmg:database`). That is enough for everyday
-use and needs no setup.
+use and needs no setup: with no account linked, nothing leaves the browser.
 
-Cloud backup is optional and **off in this fork by default**: the Firebase web
-config is not committed here. To enable it, build from source with your own
-Firebase project:
+There are two independent ways to keep a copy.
 
-1. Create a project at [console.firebase.google.com](https://console.firebase.google.com)
-   (the free Spark plan is enough).
-2. **Authentication → Sign-in method**: enable **Anonymous**, **Email/Password**
-   and (optionally) **Google**.
-3. **Firestore Database** → create a database → **Rules** → paste
-   [`firestore.rules`](firestore.rules) → Publish.
-4. **Project settings → General → Your apps** → add a Web app, then copy the
-   config values.
-5. Copy `.env.example` to `.env` and fill in the values.
-6. `yarn build`.
+### Backup to a file
 
-Cloud backup is a convenience, not a backup strategy: an anonymous account is
-tied to the browser storage it lives in. If you clear site data, link a real
-account first, or export from the **Data** tab.
+The **Data** tab has **Download a backup file** and **Restore from a file**,
+with the date of the last backup underneath. The file is a plain JSON export of
+the active profile, so it can be copied to a USB stick, a cloud folder you own,
+or another computer and restored from there. Restoring replaces the current
+data after a confirmation.
 
-### Google sign-in
+### Cloud copy in your own Google Drive
 
-"Continue with Google" needs an OAuth client of the **Web application** type
-(Firebase creates one when you enable Google sign-in) with the extension's
-redirect URI registered under **Authorized redirect URIs**:
+The **Cloud** tab stores the same JSON in an app folder of *your* Google Drive
+(`appDataFolder`, hidden from the normal Drive UI and reachable only by this
+extension). No Firebase and no shared project: the copy belongs to you, not to
+whoever built the extension.
 
-```
-https://<extension-id>.chromiumapp.org/
-```
+Cloud backup is off until you paste the Client ID of your own Google Cloud
+project on that tab. To create one, once:
 
-The extension ID is pinned by `manifest.key` in `wxt.config.ts`, so it does not
-change between builds. Put the client ID into `.env` as
-`GOOGLE_OAUTH_CLIENT_ID`; without it the Cloud tab reports that Google sign-in
-is not configured in this build instead of trying and failing.
+1. [Google Cloud Console](https://console.cloud.google.com) → create a project.
+2. **APIs & Services → Library** → enable **Google Drive API**.
+3. **OAuth consent screen** → External → add yourself as a test user.
+4. **Credentials → Create credentials → OAuth client ID → Web application**, and
+   add this **Authorized redirect URI**:
+   `https://<extension-id>.chromiumapp.org/`
+   (the ID is pinned by `manifest.key` in `wxt.config.ts`; Firefox uses
+   `https://<sha1 of the gecko id>.extensions.allizom.org/` without the slash).
+5. Paste the Client ID into the Cloud tab and press **Save**. A Google window
+   asks for the Drive permission once; after that the token is reused.
 
-On Firefox the redirect URI is
-`https://<sha1 of the gecko id>.extensions.allizom.org/`; Google will not save
-it with the trailing slash, and the extension sends it without one.
+Once connected, the tab shows the account, **last saved**, **last checked** and
+the **cloud copy** time, with three buttons:
+
+- **Save now** uploads immediately (changes are also saved automatically a few
+  seconds after you mark something).
+- **Check cloud** only reads the cloud file's timestamp.
+- **Load from cloud** replaces local data with the cloud copy, after a
+  confirmation.
+
+Access tokens last about an hour. When one expires the tab says to reconnect;
+pressing **Connect Google Drive** again is enough. A cloud copy is a
+convenience, not a backup strategy: the file backup on disk covers the case
+where you lose access to the Google account.
 
 ## Build
 
