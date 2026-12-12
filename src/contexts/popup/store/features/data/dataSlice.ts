@@ -128,7 +128,7 @@ export const exportUserDataAsync = createAppAsyncThunk<void, void>(
       const file = saveHelper.write(userId, games);
       saveHelper.download(file);
       localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
-      toastr.success(t("toast.success"), t("toast.userExported"));
+      toastr.success(t("toast.success"), t("data.backupSaved"));
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.userExportFail"));
       logger.error("Failed to export user data", e);

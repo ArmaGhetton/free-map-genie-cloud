@@ -31,21 +31,22 @@ This fork fixes that class of failure and keeps the checks honest:
 - CI no longer depends on a MapGenie test account and a password in
   repository secrets, so a green check means something again.
 
-## What 3.0.25 changes
+## What this fork changes
 
 - **Progress is never gated on a timeout.** The client logs in synchronously
   from `window.user`, before any backend round trip. Saved marks load in
   parallel with the map; if they arrive late, they are applied when they
   arrive instead of being discarded.
-- **The interceptor always has a key.** It re-logs in if needed, so marks are
-  stored locally even when the backend is slow.
-- **The account profile is retried per step.** One failed call can no longer
-  leave the popup without a profile.
-- **The backend service starts earlier.** It no longer waits for the
-  `mapgenie.io` `<body>` inside the hidden provider iframe, which only appears
-  after the site's CSS, ads and trackers begin loading.
-- **Settings wait as long as a cold boot needs** for `mapManager`, `store`
-  and `game`, instead of failing at 10 seconds.
+- **The interceptor always has a key**, so marks are stored locally even when
+  the backend is slow.
+- **Backups belong to the user**: a JSON file in their own Google Drive, plus
+  file backups on disk. No Firebase, no shared storage.
+- **The data manager edits the live config**: untick a game and apply, without
+  exporting or importing anything.
+- **The interface is bilingual**, English and Russian, with a switcher in the
+  popup.
+- **CI needs no account** and runs against the real site, so a green check means
+  the extension still works.
 
 Verified on the real site: Days Gone (Oregon, 1772 markers), Escape From
 Tarkov Factory and Reserve (1337 markers via `?fmgMapId=75`), progress
@@ -126,10 +127,40 @@ the **cloud copy** time, with three buttons:
 - **Load from cloud** replaces local data with the cloud copy, after a
   confirmation.
 
-Access tokens last about an hour. When one expires the tab says to reconnect;
-pressing **Connect Google Drive** again is enough. A cloud copy is a
-convenience, not a backup strategy: the file backup on disk covers the case
-where you lose access to the Google account.
+Access tokens last about an hour, but the extension refreshes them silently as
+long as the browser still has a Google session, so you do not reconnect every
+hour. Reconnecting by hand is only needed when Google itself asks for it (for
+example after signing out of Google or changing the browser profile). A cloud
+copy is a convenience, not a backup strategy: the file backup on disk covers the
+case where you lose access to the Google account.
+
+### The Data tab
+
+Everything that touches your saves is grouped here:
+
+| Group | What it does |
+| --- | --- |
+| **Backup** | Save a backup file, restore from one, and the date of the last one |
+| **From the MapGenie account** | Import your marks straight from the site you are signed in to |
+| **Export** | Export only the current game |
+| **Danger zone** | Clear the current map, clear the whole game |
+| **Advanced** | Open the data manager |
+
+Changes are written locally first and pushed to Drive a few seconds later, if a
+Drive account is connected.
+
+### Data manager
+
+A separate window for inspecting and editing saves without files.
+
+- **Load my config** shows what the extension currently stores, without any
+  export. Untick a game and press **Apply** to remove it from your profile, then
+  the map tabs reload and the cloud copy is updated.
+- Dropping a backup file shows its contents: games, with how many locations,
+  categories, presets and notes each one has. Tick the games you want and press
+  **Import**; the ones you leave unticked are not touched.
+- **Select all / Clear all** and the save date are there to make both modes
+  quick.
 
 ## Build
 

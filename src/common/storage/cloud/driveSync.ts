@@ -30,8 +30,6 @@ const AUTOSAVE_DEBOUNCE_MS = 5000;
 const SESSION_KEY = "fmg:driveSession:v2";
 
 /** Google access tokens last about an hour; treat them as stale sooner. */
-const TOKEN_TTL_MS = 55 * 60 * 1000;
-
 interface StoredSession {
   token: string;
   email: string | null;
@@ -65,7 +63,9 @@ export class DriveSync {
     private readonly restoreSnapshot: (
       userId: number,
       games: Record<number, UserData>
-    ) => Promise<void>
+    ) => Promise<void>,
+    /** Asks Google for a fresh token without showing anything, if possible. */
+    private readonly refreshToken?: () => Promise<string>
   ) {}
 
   public get isConnected() {
@@ -85,11 +85,10 @@ export class DriveSync {
       const stored = await browser.storage.local.get(SESSION_KEY);
       const session = stored?.[SESSION_KEY] as StoredSession | undefined;
       if (!session?.token) return;
-      if (Date.now() - session.savedAt > TOKEN_TTL_MS) {
-        await browser.storage.local.remove(SESSION_KEY);
-        return;
-      }
 
+      // An old token is still restored: the first Drive call answers 401 and
+      // triggers a silent refresh, which is better than dropping the session
+      // and asking the user to reconnect by hand.
       this.token = session.token;
       this.email = session.email ?? null;
       this.lastSavedAt = session.lastSavedAt ?? null;
@@ -173,12 +172,23 @@ export class DriveSync {
       // problem (scope not granted, Drive API disabled) and must be shown as
       // it is, otherwise a fixable setting looks like a login problem and the
       // token gets thrown away for nothing.
-      if (/HTTP 401/.test(message)) {
-        this.clearToken();
-        throw new Error("Google Drive session expired, connect again.");
+      if (!/HTTP 401/.test(message)) throw error;
+
+      // Access tokens last about an hour. Try a silent refresh first, so the
+      // user does not have to reconnect every hour while their Google session
+      // is still alive.
+      if (this.refreshToken) {
+        try {
+          const fresh = await this.refreshToken();
+          await this.setToken(fresh);
+          return await operation(fresh);
+        } catch (refreshError) {
+          logger.debug("Silent Google token refresh failed.", refreshError);
+        }
       }
 
-      throw error;
+      this.clearToken();
+      throw new Error("Google Drive session expired, connect again.");
     }
   }
 

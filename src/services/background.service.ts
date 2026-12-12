@@ -22,6 +22,22 @@ class BackgroundService {
     }
   }
 
+  /**
+   * Reloads MapGenie tabs, not the active one: the data manager is the active
+   * tab while it is open, and reloading it would throw away its state.
+   */
+  public async reloadMapgenieTabs(): Promise<void> {
+    const tabs = await browser.tabs.query({
+      url: ["*://mapgenie.io/*", "*://*.mapgenie.io/*"],
+    });
+
+    for (const tab of tabs) {
+      if (tab.id !== undefined) {
+        await browser.tabs.reload(tab.id);
+      }
+    }
+  }
+
   public async setExtensionEnabled(enabled: boolean) {
     await ExtensionSettings.enabled.setValue(enabled);
   }
@@ -51,7 +67,14 @@ class BackgroundService {
   // settings, so no shared/foreign project is baked into the build. The client
   // needs the extension's redirect URI registered and the Drive appdata scope
   // allowed; the README covers creating one.
-  public async getGoogleDriveToken(): Promise<string> {
+  /**
+   * Returns an access token. `interactive` false asks Google silently: it only
+   * works while the browser still has a Google session and the consent was
+   * given before, but that is the normal case, so an expired token can be
+   * refreshed without bothering the user. Interactive is used on the explicit
+   * "Connect Google Drive" click.
+   */
+  public async getGoogleDriveToken(interactive = true): Promise<string> {
     const clientId = await getDriveClientId();
     if (!clientId) {
       throw new Error("Google OAuth client id is not set");
@@ -69,24 +92,36 @@ class BackgroundService {
     authUrl.searchParams.set("response_type", "token");
     authUrl.searchParams.set("redirect_uri", redirectUri);
     authUrl.searchParams.set("scope", DRIVE_SCOPE);
-    // `consent`, not `select_account`: the granted scopes changed from
-    // drive.appdata to drive.file, and Google otherwise reuses the previous
-    // consent and hands back a token without the new scope.
-    authUrl.searchParams.set("prompt", "consent");
     authUrl.searchParams.set("include_granted_scopes", "true");
+    // `consent` shows the screen and grants the current scopes; `none` asks
+    // silently and fails cleanly when interaction is needed.
+    authUrl.searchParams.set("prompt", interactive ? "consent" : "none");
 
-    const redirectedTo = await browser.identity.launchWebAuthFlow({
-      url: authUrl.toString(),
-      interactive: true,
-    });
+    const redirectedTo = await browser.identity
+      .launchWebAuthFlow({
+        url: authUrl.toString(),
+        interactive,
+      })
+      .catch((error: unknown) => {
+        throw new Error(
+          `Google sign-in needs interaction: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+      });
+
     if (!redirectedTo) {
       throw new Error("Google sign-in was cancelled or denied.");
     }
 
-    const accessToken = new URL(redirectedTo).hash
-      ? new URLSearchParams(new URL(redirectedTo).hash.slice(1)).get(
-          "access_token"
-        )
+    const redirected = new URL(redirectedTo);
+    const denied = redirected.searchParams.get("error");
+    if (denied) {
+      throw new Error(`Google sign-in failed: ${denied}`);
+    }
+
+    const accessToken = redirected.hash
+      ? new URLSearchParams(redirected.hash.slice(1)).get("access_token")
       : null;
     if (!accessToken) {
       throw new Error("Google sign-in did not return an access token.");

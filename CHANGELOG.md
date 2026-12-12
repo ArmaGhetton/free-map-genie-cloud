@@ -26,6 +26,16 @@ history stays readable here; the authoritative notes for those releases live in
 
 ### Added
 
+- The data manager can load the extension's own config (**Load my config**),
+  so a game can be un-ticked and applied straight to the profile instead of
+  exporting, editing and importing a file. It also gained **Select all / Clear
+  all**, the save date, and reloads map tabs after applying.
+
+- The Data tab is grouped into **Backup**, **From the MapGenie account**,
+  **Export**, **Danger zone** and **Advanced**, so destructive actions are not
+  mixed with safe ones. The duplicate "Export all games" is gone, and the
+  backup button is now "Save a backup".
+
 - **Save now**, **Check cloud** and **Load from cloud** buttons, with the last
   saved, last checked and cloud-copy timestamps shown. Saving also happens
   automatically a few seconds after a change.
@@ -36,6 +46,10 @@ history stays readable here; the authoritative notes for those releases live in
   connected.
 
 ### Fixed
+
+- An expired Google token is refreshed silently while the browser still has a
+  Google session, so cloud backup no longer stops every hour or asks to
+  reconnect by hand.
 
 - `401` and `403` from Google are no longer treated the same. An expired token
   asks to reconnect; a permission problem keeps the token and reports what

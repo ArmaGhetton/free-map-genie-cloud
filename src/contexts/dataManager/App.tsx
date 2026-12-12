@@ -7,6 +7,8 @@ import {
 } from "./store/features/app/appSlice";
 import {
   importSelectedSave,
+  applyCurrentConfig,
+  loadCurrentConfig,
   selectCurrentSave,
 } from "./store/features/saves/savesSlice";
 import { SidePanel } from "./store/features/saves/sidepanel/SidePanel";
@@ -20,19 +22,33 @@ function App() {
   const save = useAppSelector(selectCurrentSave);
   const [sidePanelOpen, setSidePanelOpen] = React.useState(false);
 
+  const isLive = Boolean(save?.live);
+
   React.useEffect(() => {
     dispatch(injectIconFontAsync());
     dispatch(fetchGamesAsync());
   }, []);
 
-  const { state: confirmState, open: openConfirm } = useConfirm(
-    (accepted) => accepted && dispatch(importSelectedSave())
-  );
+  const { state: confirmState, open: openConfirm } = useConfirm((accepted) => {
+    if (!accepted) return;
+
+    if (isLive) {
+      // Re-read the config afterwards so the list reflects what was removed.
+      void dispatch(applyCurrentConfig()).then(() =>
+        dispatch(loadCurrentConfig())
+      );
+      return;
+    }
+
+    dispatch(importSelectedSave());
+  });
 
   return (
     <ThemeProvider theme="dark">
       <Confirm
-        message={t("manager.importConfirm")}
+        message={
+          isLive ? t("manager.applyConfirm") : t("manager.importConfirm")
+        }
         {...confirmState}
       />
       <Loading loading={loading} spinnerSize="2rem" overlay>
@@ -70,8 +86,10 @@ function App() {
                   disabled={!save}
                   onClick={openConfirm}
                 >
-                  <FontIcon icon="upload" />
-                  <span>{t("manager.import")}</span>
+                  <FontIcon icon={isLive ? "check" : "upload"} />
+                  <span>
+                    {isLive ? t("manager.apply") : t("manager.import")}
+                  </span>
                 </Button>
               </div>
             </div>

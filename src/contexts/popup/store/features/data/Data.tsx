@@ -36,7 +36,7 @@ export const Data = ({}: Data.Props) => {
   const hasPageClient = fmgProfileAvailable && (isGuide || isMap);
 
   const importFromAccountEnabled = mapgenieLoggedIn && hasPageClient;
-  const exportUserEnabled = fmgProfileAvailable;
+  const backupEnabled = fmgProfileAvailable;
   const exportGameEnabled = hasPageClient;
   const clearMapEnabled = fmgProfileAvailable && isMap;
   const clearGameEnabled = hasPageClient;
@@ -71,28 +71,19 @@ export const Data = ({}: Data.Props) => {
       />
 
       <div className={style.data}>
-        <Button
-          className={style.btn}
-          onClick={() => dispatch(openDataManagerAsync())}
-          disabled={!fmgProfileAvailable}
-        >
-          <FontIcon icon="open-new-tab" className={style.icon} />
-          <span>{t("data.openManager")}</span>
-        </Button>
-
         <div className={style.section}>{t("data.backupSection")}</div>
 
         <DataAction
-          message={t("data.downloadBackupConfirm")}
-          text={t("data.downloadBackup")}
+          message={t("data.saveBackupConfirm")}
+          text={t("data.saveBackup")}
           icon="download"
           action={exportUserDataAsync}
-          disabled={!exportUserEnabled}
+          disabled={!backupEnabled}
         />
         <Button
           className={style.btn}
           onClick={openRestore}
-          disabled={!fmgProfileAvailable}
+          disabled={!backupEnabled}
         >
           <FontIcon icon="upload" className={style.icon} />
           <span>{t("data.restoreBackup")}</span>
@@ -104,8 +95,7 @@ export const Data = ({}: Data.Props) => {
             : t("cloud.never")}
         </div>
 
-        <div className={style.section}>{t("data.cloudSection")}</div>
-
+        <div className={style.section}>{t("data.fromAccountSection")}</div>
         <DataAction
           message={t("data.importConfirm")}
           text={t("data.importFromAccount")}
@@ -113,13 +103,8 @@ export const Data = ({}: Data.Props) => {
           action={importFromMapgenieAccountAsync}
           disabled={!importFromAccountEnabled}
         />
-        <DataAction
-          message={t("data.exportAllConfirm")}
-          text={t("data.exportAll")}
-          icon="download"
-          action={exportUserDataAsync}
-          disabled={!exportUserEnabled}
-        />
+
+        <div className={style.section}>{t("data.exportSection")}</div>
         <DataAction
           message={t("data.exportGameConfirm")}
           text={t("data.exportGame")}
@@ -127,6 +112,8 @@ export const Data = ({}: Data.Props) => {
           action={exportGameDataAsync}
           disabled={!exportGameEnabled}
         />
+
+        <div className={style.section}>{t("data.dangerSection")}</div>
         <DataAction
           message={t("data.clearMapConfirm")}
           text={t("data.clearMap")}
@@ -143,6 +130,16 @@ export const Data = ({}: Data.Props) => {
           action={clearGameDataAsync}
           disabled={!clearGameEnabled}
         />
+
+        <div className={style.section}>{t("data.advancedSection")}</div>
+        <Button
+          className={style.btn}
+          onClick={() => dispatch(openDataManagerAsync())}
+          disabled={!fmgProfileAvailable}
+        >
+          <FontIcon icon="open-new-tab" className={style.icon} />
+          <span>{t("data.openManager")}</span>
+        </Button>
       </div>
     </Loading>
   );

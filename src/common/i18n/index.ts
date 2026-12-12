@@ -69,10 +69,14 @@ const en = {
   "data.clearGame": "Clear current game",
   "data.clearGameConfirm":
     "Clear all data for the current game? This action cannot be undone.",
-  "data.backupSection": "Backup to a file",
-  "data.cloudSection": "Cloud",
-  "data.downloadBackup": "Download a backup file",
-  "data.downloadBackupConfirm":
+  "data.backupSection": "Backup",
+  "data.fromAccountSection": "From the MapGenie account",
+  "data.exportSection": "Export",
+  "data.dangerSection": "Danger zone",
+  "data.advancedSection": "Advanced",
+  "data.saveBackup": "Save a backup",
+  "data.backupSaved": "Backup saved to a file",
+  "data.saveBackupConfirm":
     "Save a copy of all your data to a file on this computer?",
   "data.restoreBackup": "Restore from a file",
   "data.restoreConfirm":
@@ -147,6 +151,19 @@ const en = {
   "language.ru": "Русский",
 
   "manager.saves": "Saves",
+  "manager.currentConfig": "Current config",
+  "manager.live": "live",
+  "manager.loadCurrent": "Load my config",
+  "manager.currentHint":
+    "Untick a game to remove it from your config, then press Apply.",
+  "manager.apply": "Apply",
+  "manager.applyConfirm":
+    "Apply these changes? Games without a tick will be removed from your config.",
+  "manager.applied": "Config updated",
+  "manager.appliedRemoved": "Config updated, {count} game(s) removed",
+  "manager.applyFailed": "Failed to apply the changes",
+  "manager.selectAll": "Select all",
+  "manager.clearAll": "Clear all",
   "manager.import": "Import",
   "manager.unknownGame": "Unknown game",
   "manager.locations": "Locations",
@@ -241,10 +258,14 @@ const ru: Record<MessageKey, string> = {
   "data.clearGame": "Очистить текущую игру",
   "data.clearGameConfirm":
     "Удалить все данные текущей игры? Действие необратимо.",
-  "data.backupSection": "Бэкап в файл",
-  "data.cloudSection": "Облако",
-  "data.downloadBackup": "Скачать бэкап",
-  "data.downloadBackupConfirm":
+  "data.backupSection": "Бэкап",
+  "data.fromAccountSection": "Из аккаунта MapGenie",
+  "data.exportSection": "Экспорт",
+  "data.dangerSection": "Опасные действия",
+  "data.advancedSection": "Для опытных",
+  "data.saveBackup": "Сохранить бэкап",
+  "data.backupSaved": "Бэкап сохранён в файл",
+  "data.saveBackupConfirm":
     "Сохранить копию всех данных в файл на этом компьютере?",
   "data.restoreBackup": "Восстановить из файла",
   "data.restoreConfirm": "Заменить текущие данные содержимым файла?",
@@ -319,6 +340,19 @@ const ru: Record<MessageKey, string> = {
   "language.ru": "Русский",
 
   "manager.saves": "Сохранения",
+  "manager.currentConfig": "Текущий конфиг",
+  "manager.live": "актуально",
+  "manager.loadCurrent": "Загрузить мой конфиг",
+  "manager.currentHint":
+    "Снимите галочку с игры, чтобы убрать её из конфига, затем нажмите «Применить».",
+  "manager.apply": "Применить",
+  "manager.applyConfirm":
+    "Применить изменения? Игры без галочки будут удалены из конфига.",
+  "manager.applied": "Конфиг обновлён",
+  "manager.appliedRemoved": "Конфиг обновлён, удалено игр: {count}",
+  "manager.applyFailed": "Не удалось применить изменения",
+  "manager.selectAll": "Выбрать все",
+  "manager.clearAll": "Снять все",
   "manager.import": "Импорт",
   "manager.unknownGame": "Неизвестная игра",
   "manager.locations": "Локации",

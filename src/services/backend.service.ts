@@ -25,7 +25,8 @@ class BackendService {
   // Local IndexedDB is still the source of truth; this is a copy they own.
   private readonly driveSync = new DriveSync(
     () => this.getSnapshot(),
-    (userId, games) => this.restoreSnapshot(userId, games)
+    (userId, games) => this.restoreSnapshot(userId, games),
+    () => this.background.getGoogleDriveToken(false)
   );
 
   private async getSnapshot() {
@@ -196,6 +197,17 @@ class BackendService {
     this.driveSync.scheduleSave(key);
   }
 
+  /** Drops every saved record of one game in the active profile. */
+  public async removeGameData(gameId: number) {
+    const active = await this.database.profiles.getActive();
+    if (!active) {
+      throw new Error("No active user profile found");
+    }
+
+    await this.database.removeData(new Key(gameId, active.id));
+    this.driveSync.scheduleSave();
+  }
+
   public async markLocationFound(key: Key, locationId: number, found: boolean) {
     await this.database.locations.setFound(key, locationId, found);
     this.driveSync.scheduleSave(key);
@@ -229,11 +241,15 @@ class BackendService {
   }
 
   public async updateNote(id: string, updates: Partial<MG.Note>) {
-    return this.database.notes.update(id, updates);
+    const result = await this.database.notes.update(id, updates);
+    this.driveSync.scheduleSave();
+    return result;
   }
 
   public async deleteNote(noteId: string) {
-    return this.database.notes.delete(noteId);
+    const result = await this.database.notes.delete(noteId);
+    this.driveSync.scheduleSave();
+    return result;
   }
 
   public async addPreset(
@@ -260,6 +276,7 @@ class BackendService {
   public async deletePreset(presetId: number) {
     await this.database.presets.delete(presetId);
     await this.database.presetsOrdering.delete(presetId);
+    this.driveSync.scheduleSave();
   }
 
   public async reorderPresets(key: Key, ordering: number[]) {
