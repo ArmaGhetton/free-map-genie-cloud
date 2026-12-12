@@ -1,5 +1,7 @@
 import { LazyGetter } from "lazy-get-decorator";
 
+import { BUILT_IN_CLIENT_ID } from "@/common/google/drive";
+
 export class ExtensionSettings {
   @LazyGetter()
   public static get enabled() {
@@ -9,9 +11,9 @@ export class ExtensionSettings {
   }
 
   /**
-   * Google OAuth client id owned by whoever build the extension. Needed for
-   * cloud backup: without it no token can be requested, so the feature stays
-   * off and everything stays local.
+   * Google OAuth client id. The build ships with one, so cloud backup works
+   * without any setup; a value saved here overrides it for people who want to
+   * run their own Google Cloud project.
    */
   @LazyGetter()
   public static get driveClientId() {
@@ -20,3 +22,9 @@ export class ExtensionSettings {
     });
   }
 }
+
+/** The client id to use right now: the user's own choice, else the shipped one. */
+export const getDriveClientId = async (): Promise<string> => {
+  const stored = await ExtensionSettings.driveClientId.getValue();
+  return stored.trim() || BUILT_IN_CLIENT_ID;
+};

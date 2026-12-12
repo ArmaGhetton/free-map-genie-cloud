@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import { DexieDatabase } from "@/common/storage/databases";
 import { Migrator } from "@/common/storage/migrator";
 import { DriveSync } from "@/common/storage/cloud/driveSync";
-import { ExtensionSettings } from "@/common/extension/settings";
+import { ExtensionSettings, getDriveClientId } from "@/common/extension/settings";
 import { createService, type ProxiedObject } from "@/common/messaging";
 import { getAuthToken, setAuthToken } from "@/common/mapgenie";
 
@@ -46,42 +46,41 @@ class BackendService {
   }
 
   public async driveIsConfigured() {
-    return Boolean(await ExtensionSettings.driveClientId.getValue());
+    return Boolean(await getDriveClientId());
   }
 
   public async driveSetClientId(clientId: string) {
     await ExtensionSettings.driveClientId.setValue(clientId.trim());
   }
-
   public async driveStatus(): Promise<DriveStatus> {
-    return this.driveSync.status(await this.driveIsConfigured());
+    return await this.driveSync.status(await this.driveIsConfigured());
   }
 
-  /** Opens the Google consent window and holds the token for this session. */
+  /** Opens the Google consent window and keeps the token in the session. */
   public async driveConnect(): Promise<DriveStatus> {
     const token = await this.background.getGoogleDriveToken();
     await this.driveSync.setToken(token);
-    return this.driveSync.status(true);
+    return await this.driveSync.status(true);
   }
 
-  public driveDisconnect(): DriveStatus {
+  public async driveDisconnect(): Promise<DriveStatus> {
     this.driveSync.clearToken();
-    return this.driveSync.status(true);
+    return await this.driveSync.status(true);
   }
 
   public async driveSaveNow(): Promise<DriveStatus> {
     await this.driveSync.saveNow();
-    return this.driveSync.status(true);
+    return await this.driveSync.status(true);
   }
 
   public async driveCheck() {
     await this.driveSync.check();
-    return this.driveSync.status(true);
+    return await this.driveSync.status(true);
   }
 
   public async driveLoadNow() {
     const info = await this.driveSync.loadNow();
-    return { info, status: this.driveSync.status(true) };
+    return { info, status: await this.driveSync.status(true) };
   }
 
   /** Used by the popup to build a file the user saves to their own disk. */

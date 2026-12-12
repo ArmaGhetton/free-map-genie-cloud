@@ -100,19 +100,21 @@ IndexedDB расширения (`fmg:database`). Для повседневног
 который создало само; остальное в вашем Диске ему недоступно. Ни Firebase, ни
 чужого проекта: копия принадлежит вам.
 
-Облако выключено, пока вы не вставите Client ID своего проекта Google Cloud на
-этой вкладке. Создать его нужно один раз:
+В этой сборке OAuth-клиент уже вшит, создавать ничего не нужно: нажмите
+**Подключить Google Диск** и войдите. Вшитый ключ только представляет
+приложение; доступ к своему Диску каждый пользователь разрешает сам, и
+расширение видит лишь созданный им файл.
 
-1. [Google Cloud Console](https://console.cloud.google.com) → создайте проект.
-2. **APIs & Services → Library** → включите **Google Drive API**.
-3. **OAuth consent screen** → External → добавьте себя в тестовые пользователи.
-4. **Credentials → Create credentials → OAuth client ID → Web application** и
-   добавьте **Authorized redirect URI**:
-   `https://<extension-id>.chromiumapp.org/`
-   (ID закреплён `manifest.key` в `wxt.config.ts`; в Firefox —
-   `https://<sha1 от gecko id>.extensions.allizom.org/` без слэша).
-5. Вставьте Client ID на вкладку «Облако» и нажмите **Сохранить**. Google один
-   раз спросит доступ к Диску, дальше токен переиспользуется.
+Если хотите свой проект Google Cloud — замените `BUILT_IN_CLIENT_ID` в
+`src/common/google/drive.ts` на свой client id, включите **Google Drive API**
+и добавьте к клиенту типа *Web application* такой **Authorized redirect URI**:
+
+```
+https://<extension-id>.chromiumapp.org/
+```
+
+(ID закреплён `manifest.key` в `wxt.config.ts`; в Firefox —
+`https://<sha1 от gecko id>.extensions.allizom.org/` без слэша).
 
 После подключения вкладка показывает аккаунт, **последнее сохранение**,
 **последнюю проверку** и **время копии в облаке**, а также три кнопки:

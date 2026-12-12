@@ -14,6 +14,15 @@ const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 
 export const BACKUP_FILE_NAME = "fmg-backup.json";
 
+/**
+ * The OAuth client this build ships with. It identifies the app to Google and
+ * is public by design: it grants nothing on its own, every user still approves
+ * access to their own Drive. Users who prefer their own project can enter a
+ * different id on the Cloud tab, which takes priority over this one.
+ */
+export const BUILT_IN_CLIENT_ID =
+  "958884397984-oor7jkj2idvt71f4lgoo9l5vlsdh0ogf.apps.googleusercontent.com";
+
 /** Access to this app's own Drive files only. */
 export const DRIVE_SCOPE =
   "https://www.googleapis.com/auth/drive.file openid email profile";

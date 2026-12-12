@@ -4,6 +4,7 @@ import { toastr } from "react-redux-toastr";
 import { t } from "@/common/i18n";
 
 import type { DriveStatus } from "@/common/storage/cloud/driveSync";
+import type { MessageKey } from "@/common/i18n";
 
 export interface CloudState {
   loading: boolean;
@@ -24,8 +25,17 @@ const initialState: CloudState = {
   status: emptyStatus,
 };
 
-const failure = (error: unknown) => {
-  const text = String(error instanceof Error ? error.message : error);
+const errorText = (error: unknown) =>
+  String(error instanceof Error ? error.message : error);
+
+/**
+ * Turns an error into something the user can act on. The generic "sign-in
+ * failed" toast used to hide the real reason (a disabled Drive API, a missing
+ * scope), so the specific case is picked first and the raw text is appended
+ * for anything unrecognised.
+ */
+const failure = (error: unknown, fallback: MessageKey): string => {
+  const text = errorText(error);
 
   if (/client id is not set|not configured/i.test(text)) {
     return t("cloud.googleNotConfigured");
@@ -33,7 +43,21 @@ const failure = (error: unknown) => {
   if (/cancelled|denied|canceled/i.test(text)) {
     return t("cloud.googleCancelled");
   }
-  return t("cloud.googleFailed");
+  if (/session expired/i.test(text)) {
+    return t("cloud.sessionExpired");
+  }
+  // Google answers 403 both for a disabled API and for a full Drive, but they
+  // need completely different actions from the user.
+  if (/storage quota|quota has been exceeded|quotaExceeded/i.test(text)) {
+    return t("cloud.quotaExceeded");
+  }
+  if (/HTTP 403|insufficient|access_denied|disabled|has not been used/i.test(text)) {
+    return `${t("cloud.driveAccessDenied")} ${t("cloud.details", {
+      detail: text.slice(0, 200),
+    })}`;
+  }
+
+  return `${t(fallback)} ${t("cloud.details", { detail: text.slice(0, 160) })}`;
 };
 
 export const fetchCloudStatusAsync = createAppAsyncThunk<
@@ -63,7 +87,7 @@ export const connectDriveAsync = createAppAsyncThunk<
   try {
     return await services.backend.driveConnect();
   } catch (e) {
-    toastr.error(t("toast.error"), failure(e));
+    toastr.error(t("toast.error"), failure(e, "cloud.googleFailed"));
     logger.error("Failed to connect Google Drive", e);
     return undefined;
   }
@@ -85,7 +109,7 @@ export const saveToDriveAsync = createAppAsyncThunk<
     toastr.success(t("toast.success"), t("cloud.savedNow"));
     return status;
   } catch (e) {
-    toastr.error(t("toast.error"), failure(e));
+    toastr.error(t("toast.error"), failure(e, "cloud.saveFailed"));
     logger.error("Failed to save to Google Drive", e);
     return undefined;
   }
@@ -98,7 +122,7 @@ export const checkDriveAsync = createAppAsyncThunk<
   try {
     return await services.backend.driveCheck();
   } catch (e) {
-    toastr.error(t("toast.error"), failure(e));
+    toastr.error(t("toast.error"), failure(e, "cloud.checkFailed"));
     logger.error("Failed to check Google Drive", e);
     return undefined;
   }
@@ -113,7 +137,7 @@ export const loadFromDriveAsync = createAppAsyncThunk<
     toastr.success(t("toast.success"), t("cloud.loadedNow"));
     return status;
   } catch (e) {
-    toastr.error(t("toast.error"), failure(e));
+    toastr.error(t("toast.error"), failure(e, "cloud.loadFailed"));
     logger.error("Failed to load from Google Drive", e);
     return undefined;
   }
@@ -124,10 +148,7 @@ export const cloudSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    const apply = (
-      state: CloudState,
-      action: { payload?: DriveStatus }
-    ) => {
+    const apply = (state: CloudState, action: { payload?: DriveStatus }) => {
       if (action.payload) state.status = action.payload;
     };
 

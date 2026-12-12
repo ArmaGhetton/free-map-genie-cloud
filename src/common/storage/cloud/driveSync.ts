@@ -24,10 +24,27 @@ export interface DriveStatus {
 
 const AUTOSAVE_DEBOUNCE_MS = 5000;
 
+/** Where the session is kept so it survives the backend process restarting. */
+// v2: the access scope changed to drive.file, so a token saved under the old
+// appdata consent must never be restored.
+const SESSION_KEY = "fmg:driveSession:v2";
+
+/** Google access tokens last about an hour; treat them as stale sooner. */
+const TOKEN_TTL_MS = 55 * 60 * 1000;
+
+interface StoredSession {
+  token: string;
+  email: string | null;
+  savedAt: number;
+  lastSavedAt: number | null;
+  lastCheckedAt: number | null;
+  cloudSavedAt: string | null;
+}
+
 /**
- * Mirrors the local save to a single JSON file in the user's own Google Drive
- * (hidden `appDataFolder`). Local IndexedDB stays the source of truth; this is
- * a copy the user owns and can restore from on another machine.
+ * Mirrors the local save to a single JSON file in the user's own Google Drive.
+ * Local IndexedDB stays the source of truth; this is a copy the user owns and
+ * can restore from on another machine.
  *
  * The file uses the same v3 shape as the manual export, so a backup downloaded
  * to disk and a backup in Drive are interchangeable.
@@ -41,6 +58,7 @@ export class DriveSync {
   private cloudSavedAt: string | null = null;
 
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private loaded = false;
 
   public constructor(
     private readonly getSnapshot: () => Promise<BackupSnapshot>,
@@ -54,15 +72,64 @@ export class DriveSync {
     return this.token !== null;
   }
 
+  /**
+   * The backend lives in the offscreen document, which Chrome can tear down
+   * and recreate at any time. Without this the popup could show "connected"
+   * while the next save failed with "Google Drive is not connected".
+   */
+  private async ensureLoaded() {
+    if (this.loaded) return;
+    this.loaded = true;
+
+    try {
+      const stored = await browser.storage.local.get(SESSION_KEY);
+      const session = stored?.[SESSION_KEY] as StoredSession | undefined;
+      if (!session?.token) return;
+      if (Date.now() - session.savedAt > TOKEN_TTL_MS) {
+        await browser.storage.local.remove(SESSION_KEY);
+        return;
+      }
+
+      this.token = session.token;
+      this.email = session.email ?? null;
+      this.lastSavedAt = session.lastSavedAt ?? null;
+      this.lastCheckedAt = session.lastCheckedAt ?? null;
+      this.cloudSavedAt = session.cloudSavedAt ?? null;
+    } catch (error) {
+      logger.debug("Could not restore the Google Drive session.", error);
+    }
+  }
+
+  private async persist() {
+    if (!this.token) {
+      await browser.storage.local.remove(SESSION_KEY).catch(() => undefined);
+      return;
+    }
+
+    const session: StoredSession = {
+      token: this.token,
+      email: this.email,
+      savedAt: Date.now(),
+      lastSavedAt: this.lastSavedAt,
+      lastCheckedAt: this.lastCheckedAt,
+      cloudSavedAt: this.cloudSavedAt,
+    };
+
+    await browser.storage.local.set({ [SESSION_KEY]: session }).catch(() => undefined);
+  }
+
   /** Hands over a fresh access token obtained by the background service. */
   public async setToken(token: string) {
     this.token = token;
     this.email = await this.fetchEmail(token).catch(() => null);
+    this.loaded = true;
+    await this.persist();
   }
 
   public clearToken() {
     this.token = null;
     this.email = null;
+    void browser.storage.local.remove(SESSION_KEY).catch(() => undefined);
   }
 
   private async fetchEmail(token: string): Promise<string | null> {
@@ -75,7 +142,8 @@ export class DriveSync {
     return payload.email ?? null;
   }
 
-  public status(configured: boolean): DriveStatus {
+  public async status(configured: boolean): Promise<DriveStatus> {
+    await this.ensureLoaded();
     return {
       configured,
       connected: this.token !== null,
@@ -86,7 +154,8 @@ export class DriveSync {
     };
   }
 
-  private requireToken() {
+  private async requireToken() {
+    await this.ensureLoaded();
     if (!this.token) {
       throw new Error("Google Drive is not connected");
     }
@@ -94,22 +163,28 @@ export class DriveSync {
   }
 
   private async runWithToken<T>(operation: (token: string) => Promise<T>) {
-    const token = this.requireToken();
+    const token = await this.requireToken();
     try {
       return await operation(token);
     } catch (error) {
       const message = String(error instanceof Error ? error.message : error);
-      if (!/HTTP 401|HTTP 403/.test(message)) throw error;
 
-      // The access token expired (they last about an hour). Ask for a fresh
-      // one by telling the caller to reconnect, instead of silently failing.
-      this.clearToken();
-      throw new Error("Google Drive session expired, connect again.");
+      // Only a 401 means "the token is gone". A 403 is a permission or API
+      // problem (scope not granted, Drive API disabled) and must be shown as
+      // it is, otherwise a fixable setting looks like a login problem and the
+      // token gets thrown away for nothing.
+      if (/HTTP 401/.test(message)) {
+        this.clearToken();
+        throw new Error("Google Drive session expired, connect again.");
+      }
+
+      throw error;
     }
   }
 
   /** Full save of the current profile, used by the manual button. */
   public async saveNow() {
+    await this.ensureLoaded();
     const snapshot = await this.getSnapshot();
     const content = JSON.stringify({
       version: 3,
@@ -136,6 +211,7 @@ export class DriveSync {
     this.lastSavedAt = Date.now();
     this.lastCheckedAt = Date.now();
     this.cloudSavedAt = info.modifiedTime;
+    await this.persist();
 
     return info;
   }
@@ -156,19 +232,23 @@ export class DriveSync {
 
   /** Reads the cloud copy without applying it, for the status line. */
   public async check() {
+    await this.ensureLoaded();
     const file = await this.runWithToken((token) => findBackupFile(token));
     this.lastCheckedAt = Date.now();
     this.cloudSavedAt = file?.modifiedTime ?? null;
+    await this.persist();
     return file;
   }
 
   /** Downloads and applies the cloud copy over the local save. */
   public async loadNow() {
+    await this.ensureLoaded();
     const download = await this.runWithToken((token) =>
       downloadBackupFile(token)
     );
     if (!download) {
       this.lastCheckedAt = Date.now();
+      await this.persist();
       return null;
     }
 

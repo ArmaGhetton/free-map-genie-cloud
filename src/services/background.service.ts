@@ -1,4 +1,4 @@
-import { ExtensionSettings } from "@/common/extension/settings";
+import { ExtensionSettings, getDriveClientId } from "@/common/extension/settings";
 import { createService, type ProxiedObject } from "@/common/messaging";
 import { DRIVE_SCOPE } from "@/common/google/drive";
 
@@ -52,7 +52,7 @@ class BackgroundService {
   // needs the extension's redirect URI registered and the Drive appdata scope
   // allowed; the README covers creating one.
   public async getGoogleDriveToken(): Promise<string> {
-    const clientId = await ExtensionSettings.driveClientId.getValue();
+    const clientId = await getDriveClientId();
     if (!clientId) {
       throw new Error("Google OAuth client id is not set");
     }
@@ -69,7 +69,11 @@ class BackgroundService {
     authUrl.searchParams.set("response_type", "token");
     authUrl.searchParams.set("redirect_uri", redirectUri);
     authUrl.searchParams.set("scope", DRIVE_SCOPE);
-    authUrl.searchParams.set("prompt", "select_account");
+    // `consent`, not `select_account`: the granted scopes changed from
+    // drive.appdata to drive.file, and Google otherwise reuses the previous
+    // consent and hands back a token without the new scope.
+    authUrl.searchParams.set("prompt", "consent");
+    authUrl.searchParams.set("include_granted_scopes", "true");
 
     const redirectedTo = await browser.identity.launchWebAuthFlow({
       url: authUrl.toString(),

@@ -12,24 +12,14 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
-## [4.1.0] - 2026-12-12
-
-### Changed
-
-- Cloud backup switched from the sensitive `drive.appdata` scope to
-  `drive.file`. The copy is now a normal `fmg-backup.json` in the user's Drive,
-  the extension still only touches the file it created, and Google does not
-  require app verification for this scope, so no allowlist of test users is
-  needed to connect.
-
 ## [4.0.0] - 2026-12-12
 
 ### Changed
 
-- **Cloud backup moved to the user's own Google Drive.** The copy is a single
-  JSON file in the Drive app folder (`appDataFolder`), reachable only by the
-  extension. No Firebase project, no shared storage and no third-party account
-  is baked into the build any more.
+- **Cloud backup moved to the user's own Google Drive.** The copy is a normal
+  `fmg-backup.json` in their Drive, reached with the `drive.file` scope, so the
+  extension can only touch the file it created itself. No Firebase, no shared
+  storage and no third-party account is baked into the build.
 - The Cloud tab asks for a Google OAuth **Client ID** instead of email/password
   sign-in. Nothing is sent anywhere until one is configured; with no account the
   extension stays purely local.
@@ -37,10 +27,21 @@ history stays readable here; the authoritative notes for those releases live in
 ### Added
 
 - **Save now**, **Check cloud** and **Load from cloud** buttons, with the last
-  saved, last checked and cloud-copy timestamps shown. Automatic saving a few
-  seconds after a change still happens in the background.
+  saved, last checked and cloud-copy timestamps shown. Saving also happens
+  automatically a few seconds after a change.
 - **Backup to a file**: download the active profile as JSON and restore it from
   a file later, with the date of the last backup.
+- The Google session survives the backend process being recreated, so a save no
+  longer fails with "Google Drive is not connected" while the popup says it is
+  connected.
+
+### Fixed
+
+- `401` and `403` from Google are no longer treated the same. An expired token
+  asks to reconnect; a permission problem keeps the token and reports what
+  Google said.
+- A full Google Drive is reported as "out of space" instead of "Drive API is not
+  enabled".
 
 ### Removed
 
@@ -221,8 +222,7 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...HEAD
-[4.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.1.0
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...HEAD
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0

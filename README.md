@@ -101,19 +101,21 @@ Drive. Access uses the `drive.file` scope, so the extension can only touch the
 file it created itself; everything else in your Drive stays out of reach. No
 Firebase, no shared project: the copy belongs to you.
 
-Cloud backup is off until you paste the Client ID of your own Google Cloud
-project on that tab. To create one, once:
+This build already ships with an OAuth client, so there is nothing to create:
+press **Connect Google Drive** and sign in. The shipped client only identifies
+the app; every user approves access to their own Drive, and the extension can
+only see the file it created.
 
-1. [Google Cloud Console](https://console.cloud.google.com) → create a project.
-2. **APIs & Services → Library** → enable **Google Drive API**.
-3. **OAuth consent screen** → External → add yourself as a test user.
-4. **Credentials → Create credentials → OAuth client ID → Web application**, and
-   add this **Authorized redirect URI**:
-   `https://<extension-id>.chromiumapp.org/`
-   (the ID is pinned by `manifest.key` in `wxt.config.ts`; Firefox uses
-   `https://<sha1 of the gecko id>.extensions.allizom.org/` without the slash).
-5. Paste the Client ID into the Cloud tab and press **Save**. A Google window
-   asks for the Drive permission once; after that the token is reused.
+To run your own Google Cloud project instead, replace `BUILT_IN_CLIENT_ID` in
+`src/common/google/drive.ts` with your client id, enable **Google Drive API**,
+and add this **Authorized redirect URI** to a *Web application* client:
+
+```
+https://<extension-id>.chromiumapp.org/
+```
+
+(the ID is pinned by `manifest.key` in `wxt.config.ts`; Firefox uses
+`https://<sha1 of the gecko id>.extensions.allizom.org/` without the slash).
 
 Once connected, the tab shows the account, **last saved**, **last checked** and
 the **cloud copy** time, with three buttons:

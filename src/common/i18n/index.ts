@@ -113,6 +113,14 @@ const en = {
   "cloud.never": "never",
   "cloud.configureHint": "Paste the Client ID of your own Google Cloud project. The backup is saved as fmg-backup.json in your Google Drive, and only this extension can access what it creates.",
   "cloud.clientIdRequired": "Enter a Client ID first.",
+  "cloud.saveFailed": "Failed to save to the cloud",
+  "cloud.loadFailed": "Failed to load from the cloud",
+  "cloud.checkFailed": "Failed to check the cloud",
+  "cloud.driveAccessDenied": "Google denied Drive access. Make sure Google Drive API is enabled in your project and that you allowed the access.",
+  "cloud.details": "Details: {detail}",
+  "cloud.sessionExpired": "Drive access expired. Connect Google Drive again.",
+  "cloud.quotaExceeded":
+    "Your Google Drive is out of space. Free some space (and empty the Drive bin) or use another account.",
   "cloud.hint":
     "Your data is already backed up to the cloud automatically on this device. Link a Google or email account only if you want to access it from another device too.",
 
@@ -276,6 +284,15 @@ const ru: Record<MessageKey, string> = {
   "cloud.never": "ещё не было",
   "cloud.configureHint": "Вставьте Client ID своего проекта Google Cloud. Бэкап сохраняется как fmg-backup.json в вашем Google Диске, и только это расширение имеет доступ к созданным им файлам.",
   "cloud.clientIdRequired": "Сначала укажите Client ID.",
+  "cloud.saveFailed": "Не удалось сохранить в облако",
+  "cloud.loadFailed": "Не удалось загрузить из облака",
+  "cloud.checkFailed": "Не удалось проверить облако",
+  "cloud.driveAccessDenied":
+    "Google не дал доступ к Диску. Проверьте, что Google Drive API включён в проекте и что вы разрешили доступ.",
+  "cloud.details": "Подробности: {detail}",
+  "cloud.sessionExpired": "Доступ к Диску истёк. Подключите Google Диск заново.",
+  "cloud.quotaExceeded":
+    "В Google Диске закончилось место. Освободите место (и очистите корзину Диска) или подключите другой аккаунт.",
   "cloud.hint":
     "Данные уже автоматически копируются в облако на этом устройстве. Привязывайте Google или почту, только если хотите открывать их и на другом устройстве.",
 
