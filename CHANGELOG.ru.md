@@ -12,6 +12,22 @@
 
 ## [Не выпущено]
 
+## [3.1.1] — 2026-12-12
+
+### Исправлено
+
+- Кнопка «Продолжить с Google» падала с общей ошибкой в опубликованных
+  сборках, потому что их собирали без `GOOGLE_OAUTH_CLIENT_ID`. Теперь OAuth
+  клиент попадает в релизную сборку, и открывается окно Google вместо
+  мгновенной ошибки.
+- Тост объясняет, что именно произошло: вход через Google не настроен в этой
+  сборке или окно закрыли. Раньше на оба случая было одно сообщение.
+
+### Добавлено
+
+- В README описано, как завести Google OAuth-клиент и какой redirect URI
+  нужен каждому браузеру.
+
 ## [3.1.0] — 2026-12-12
 
 ### Добавлено
@@ -172,7 +188,8 @@
 - Попап распознаёт аккаунт, под которым вы вошли, вместо надписи
   «User not logged in».
 
-[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...HEAD
+[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
 [3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
 [3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25

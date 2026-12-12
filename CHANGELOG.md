@@ -12,6 +12,23 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-12
+
+### Fixed
+
+- "Continue with Google" failed with a generic error in the published builds
+  because they were compiled without `GOOGLE_OAUTH_CLIENT_ID`. The release
+  build now carries the OAuth client, so the Google window opens instead of
+  the button failing immediately.
+- The toast now says what actually happened: Google sign-in is not configured
+  in this build, or the window was cancelled, instead of one generic message
+  for both.
+
+### Added
+
+- READMEs explain how to set up the Google OAuth client and which redirect URI
+  each browser expects.
+
 ## [3.1.0] - 2026-12-12
 
 ### Added
@@ -169,7 +186,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
 [3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
 [3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25

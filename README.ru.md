@@ -102,6 +102,26 @@ Firebase сюда не коммитится. Чтобы включить, соб
 сайта — сначала привяжите реальный аккаунт либо сделайте экспорт на вкладке
 **Data**.
 
+### Вход через Google
+
+Кнопке «Продолжить с Google» нужен OAuth-клиент типа **Web application**
+(Firebase создаёт его сам, когда вы включаете вход через Google) с
+зарегистрированным redirect URI расширения в разделе **Authorized redirect
+URIs**:
+
+```
+https://<extension-id>.chromiumapp.org/
+```
+
+Extension ID закреплён `manifest.key` в `wxt.config.ts`, поэтому между сборками
+не меняется. Пропишите client ID в `.env` как `GOOGLE_OAUTH_CLIENT_ID`: без него
+вкладка «Облако» честно сообщает, что вход через Google не настроен в этой
+сборке, вместо попытки и ошибки.
+
+В Firefox redirect URI выглядит так:
+`https://<sha1 от gecko id>.extensions.allizom.org/`. Google не сохраняет его с
+завершающим слэшем, и расширение отправляет его без слэша.
+
 ## Сборка
 
 В CI используется Node 22; локально работает и Node 24 (`yarn install

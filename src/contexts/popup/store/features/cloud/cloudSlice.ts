@@ -21,6 +21,16 @@ const initialState: CloudState = {
   user: null,
 };
 
+// A generic "sign-in failed" toast hides the two cases people can act on: a
+// build without a Google OAuth client, and closing the Google window.
+const googleFailureMessage = (error: unknown) => {
+  const text = String(error instanceof Error ? error.message : error);
+
+  if (/not configured/i.test(text)) return t("cloud.googleNotConfigured");
+  if (/cancelled|denied|canceled/i.test(text)) return t("cloud.googleCancelled");
+  return t("cloud.googleFailed");
+};
+
 const PENDING_KEY = "fmgPendingGoogleToken";
 
 async function takePendingGoogleToken(): Promise<string | null> {
@@ -51,7 +61,7 @@ export const fetchCloudStatusAsync = createAppAsyncThunk<
         const user = await services.backend.cloudSignInWithGoogle(pendingToken);
         return { configured, user };
       } catch (e) {
-        toastr.error(t("toast.error"), t("toast.googleSignIn"));
+        toastr.error(t("toast.error"), googleFailureMessage(e));
         logger.error("Failed to finish the Google sign-in", e);
       }
     }
@@ -99,7 +109,7 @@ export const cloudSignInWithGoogleAsync = createAppAsyncThunk<
     await takePendingGoogleToken();
     return await services.backend.cloudSignInWithGoogle(accessToken);
   } catch (e) {
-    toastr.error(t("toast.error"), t("toast.googleSignIn"));
+    toastr.error(t("toast.error"), googleFailureMessage(e));
     logger.error("Failed to sign in with Google", e);
     return undefined;
   }

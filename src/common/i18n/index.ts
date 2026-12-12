@@ -78,6 +78,9 @@ const en = {
   "cloud.signUp": "Create account",
   "cloud.continueGoogle": "Continue with Google",
   "cloud.signOut": "Sign out",
+  "cloud.googleNotConfigured": "Google sign-in is not configured in this build.",
+  "cloud.googleCancelled": "Google sign-in was cancelled.",
+  "cloud.googleFailed": "Failed to sign in with Google.",
   "cloud.hint":
     "Your data is already backed up to the cloud automatically on this device. Link a Google or email account only if you want to access it from another device too.",
 
@@ -207,6 +210,9 @@ const ru: Record<MessageKey, string> = {
   "cloud.signUp": "Создать аккаунт",
   "cloud.continueGoogle": "Продолжить с Google",
   "cloud.signOut": "Выйти",
+  "cloud.googleNotConfigured": "Вход через Google не настроен в этой сборке.",
+  "cloud.googleCancelled": "Вход через Google отменён.",
+  "cloud.googleFailed": "Не удалось войти через Google.",
   "cloud.hint":
     "Данные уже автоматически копируются в облако на этом устройстве. Привязывайте Google или почту, только если хотите открывать их и на другом устройстве.",
 

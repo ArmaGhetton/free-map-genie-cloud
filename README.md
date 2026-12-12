@@ -103,6 +103,25 @@ Cloud backup is a convenience, not a backup strategy: an anonymous account is
 tied to the browser storage it lives in. If you clear site data, link a real
 account first, or export from the **Data** tab.
 
+### Google sign-in
+
+"Continue with Google" needs an OAuth client of the **Web application** type
+(Firebase creates one when you enable Google sign-in) with the extension's
+redirect URI registered under **Authorized redirect URIs**:
+
+```
+https://<extension-id>.chromiumapp.org/
+```
+
+The extension ID is pinned by `manifest.key` in `wxt.config.ts`, so it does not
+change between builds. Put the client ID into `.env` as
+`GOOGLE_OAUTH_CLIENT_ID`; without it the Cloud tab reports that Google sign-in
+is not configured in this build instead of trying and failing.
+
+On Firefox the redirect URI is
+`https://<sha1 of the gecko id>.extensions.allizom.org/`; Google will not save
+it with the trailing slash, and the extension sends it without one.
+
 ## Build
 
 Node 22 is what CI uses; Node 24 works locally (`yarn install --ignore-engines`,
