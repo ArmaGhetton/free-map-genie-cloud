@@ -30,6 +30,10 @@ export class LoginPage extends Page {
   }
 
   public info(): Record<string, any> {
-    return {};
+    return {
+      pageType: "login",
+      state: "running",
+      userId: window.user?.id ?? "not logged in",
+    };
   }
 }

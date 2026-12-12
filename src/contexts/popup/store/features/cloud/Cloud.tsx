@@ -75,18 +75,14 @@ export const Cloud = ({}: Cloud.Props) => {
 
             <div className={style.hint}>
               <div>
-                {t("cloud.lastSaved")}:{" "}
-                {formatTime(status.lastSavedAt, t("cloud.never"), locale)}
-              </div>
-              <div>
-                {t("cloud.lastChecked")}:{" "}
-                {formatTime(status.lastCheckedAt, t("cloud.never"), locale)}
-              </div>
-              <div>
                 {t("cloud.cloudTime")}:{" "}
                 {status.cloudSavedAt
                   ? new Date(status.cloudSavedAt).toLocaleString(locale)
                   : t("cloud.never")}
+              </div>
+              <div>
+                {t("cloud.lastChecked")}:{" "}
+                {formatTime(status.lastCheckedAt, t("cloud.never"), locale)}
               </div>
             </div>
 
@@ -105,6 +101,11 @@ export const Cloud = ({}: Cloud.Props) => {
                 >
                   {t("cloud.disconnect")}
                 </Button>
+                <p className={style.hint}>
+                  {status.autoSave
+                    ? t("cloud.oneCopyHint")
+                    : t("cloud.manualHint")}
+                </p>
               </div>
             ) : (
               <Button

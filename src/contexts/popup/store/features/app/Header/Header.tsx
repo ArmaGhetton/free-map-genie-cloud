@@ -7,7 +7,6 @@ import {
 } from "../appSlice";
 
 import { useI18n } from "@/common/i18n/react";
-import { setLocale } from "@/common/i18n";
 
 import { FontIcon } from "@/components/FontIcon";
 
@@ -16,7 +15,7 @@ import style from "./Header.module.scss";
 export const Header = () => {
   const dispatch = useAppDispatch();
   const enabled = useAppSelector(selectAppEnabled);
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
 
   React.useEffect(() => {
     dispatch(fetchIsAppEnabledAsync());
@@ -78,14 +77,6 @@ export const Header = () => {
         </div>
       </div>
       <div className={style.right}>
-        <button
-          type="button"
-          className={style.lang}
-          onClick={() => void setLocale(locale === "ru" ? "en" : "ru")}
-          title={t("language.label")}
-        >
-          {locale === "ru" ? "RU" : "EN"}
-        </button>
         <FontIcon
           className={style.btn}
           size="1.2rem"

@@ -12,6 +12,37 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-12
+
+### Added
+
+- A **Settings** tab in the popup. It holds the language switch (moved out of
+  the header) and a new **Save to the cloud automatically** option.
+- Automatic cloud saving is **off by default**: the cloud copy changes only when
+  Save now is pressed. The switch is available after Google Drive is connected.
+
+### Fixed
+
+- The **Page** tab was empty on the home page, the game page and the login page
+  because those page scripts returned no info. They now report the page type and
+  the account, and page type values are translated.
+
+- "Last saved" and the cloud copy time could differ by minutes: the file lookup
+  took the first match without sorting, so with a duplicate file left by a
+  failed upload the app wrote to one and read the other. The newest file is
+  always used now, and duplicates are removed on the next save.
+
+- The Cloud tab no longer shows both times, since they meant the same thing.
+  It shows the cloud copy time and the last check.
+
+### Changed
+
+- **Check cloud** is now **Check the saved copy** and reports the result: when
+  the cloud copy was last saved, or that there is none yet.
+
+- Every change still schedules a save internally, but it is skipped unless the
+  option is on, so a backup can no longer be overwritten behind the user's back.
+
 ## [4.0.1] - 2026-12-12
 
 ### Fixed
@@ -21,6 +52,19 @@ history stays readable here; the authoritative notes for those releases live in
   `403 insufficient authentication scopes`. The request now asks for exactly
   this scope, and the token is verified right after sign-in with a message that
   points at the **Data Access** page instead of a raw 403.
+
+- Loading from the cloud reported the right number of marks but restored none.
+  The backup stores marks as an array of ids while storage expects an
+  id-to-true object, so the array indexes (0, 1, 2...) were written as location
+  ids. The cloud file is now parsed with the same reader as a file import.
+
+- Loading from the cloud wrote the data into the profile id stored in the
+  file. On a machine where a different MapGenie profile was active (for example
+  a guest profile in another browser) the import "succeeded" but the map stayed
+  at 0. It now restores into the profile that is active right now.
+
+- Loading from the cloud now reloads map tabs and reports how many games and
+  marks were restored, or warns that the copy has no marks.
 
 - The READMEs explain that scope registration step.
 
@@ -248,7 +292,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1

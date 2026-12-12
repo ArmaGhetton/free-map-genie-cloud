@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { createAppAsyncThunk } from "../../typed";
 import { toastr } from "react-redux-toastr";
-import { t } from "@/common/i18n";
+import { t, getLocale } from "@/common/i18n";
 
 import type { DriveStatus } from "@/common/storage/cloud/driveSync";
 import type { MessageKey } from "@/common/i18n";
@@ -18,6 +18,7 @@ const emptyStatus: DriveStatus = {
   lastSavedAt: null,
   lastCheckedAt: null,
   cloudSavedAt: null,
+  autoSave: false,
 };
 
 const initialState: CloudState = {
@@ -123,7 +124,22 @@ export const checkDriveAsync = createAppAsyncThunk<
   void
 >("cloud/check", async (_, { extra: { services } }) => {
   try {
-    return await services.backend.driveCheck();
+    const status = await services.backend.driveCheck();
+
+    // A check only reads the file's timestamp; say plainly what was found
+    // instead of leaving the user to compare dates by eye.
+    if (status.cloudSavedAt) {
+      toastr.success(
+        t("toast.success"),
+        t("cloud.checkFound", {
+          time: new Date(status.cloudSavedAt).toLocaleString(getLocale()),
+        })
+      );
+    } else {
+      toastr.warning(t("toast.success"), t("cloud.checkEmpty"));
+    }
+
+    return status;
   } catch (e) {
     toastr.error(t("toast.error"), failure(e, "cloud.checkFailed"));
     logger.error("Failed to check Google Drive", e);
@@ -136,14 +152,45 @@ export const loadFromDriveAsync = createAppAsyncThunk<
   void
 >("cloud/loadNow", async (_, { extra: { services } }) => {
   try {
-    const { status } = await services.backend.driveLoadNow();
-    toastr.success(t("toast.success"), t("cloud.loadedNow"));
+    const { info, status } = await services.backend.driveLoadNow();
+
+    // The data is already in the database, but the open map keeps what it
+    // loaded before, so it has to be reloaded to show the restored marks.
+    await services.background.reloadMapgenieTabs();
+
+    if (info) {
+      if (info.locations === 0) {
+        toastr.warning(
+          t("toast.success"),
+          t("cloud.loadedNoLocations", { games: info.games })
+        );
+      } else {
+        toastr.success(
+          t("toast.success"),
+          t("cloud.loadedNowDetails", {
+            games: info.games,
+            locations: info.locations,
+          })
+        );
+      }
+    } else {
+      toastr.warning(t("toast.success"), t("cloud.cloudEmpty"));
+    }
+
     return status;
   } catch (e) {
     toastr.error(t("toast.error"), failure(e, "cloud.loadFailed"));
     logger.error("Failed to load from Google Drive", e);
     return undefined;
   }
+});
+
+/** Toggles automatic saving; manual "Save now" is unaffected. */
+export const setAutoCloudSaveAsync = createAppAsyncThunk<
+  DriveStatus,
+  boolean
+>("cloud/setAutoSave", async (enabled, { extra: { services } }) => {
+  return services.backend.setAutoCloudSave(enabled);
 });
 
 export const cloudSlice = createSlice({
@@ -168,7 +215,8 @@ export const cloudSlice = createSlice({
       .addCase(disconnectDriveAsync.fulfilled, apply)
       .addCase(saveToDriveAsync.fulfilled, apply)
       .addCase(checkDriveAsync.fulfilled, apply)
-      .addCase(loadFromDriveAsync.fulfilled, apply);
+      .addCase(loadFromDriveAsync.fulfilled, apply)
+      .addCase(setAutoCloudSaveAsync.fulfilled, apply);
   },
   selectors: {
     selectCloudLoading: (state) => state.loading,

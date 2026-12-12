@@ -18,9 +18,13 @@ export const Info = ({}: Info.Props) => {
   return (
     <Loading loading={loading} spinnerSize={"2rem"}>
       <div className={style.info}>
-        {Object.entries(info).map(([key, value]) => (
-          <Entry key={key} name={key} value={value} />
-        ))}
+        {Object.entries(info)
+          // Pages that have no game or map simply omit those fields instead of
+          // showing "null".
+          .filter(([, value]) => value !== null && value !== undefined)
+          .map(([key, value]) => (
+            <Entry key={key} name={key} value={value} />
+          ))}
       </div>
     </Loading>
   );

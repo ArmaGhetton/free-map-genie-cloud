@@ -31,6 +31,7 @@ const en = {
   "tabs.profiles": "Profiles",
   "tabs.data": "Data",
   "tabs.cloud": "Cloud",
+  "tabs.settings": "Settings",
 
   "header.toggle": "Turn the extension on/off",
   "header.reload": "Reload the extension",
@@ -49,6 +50,12 @@ const en = {
   "info.map": "Map",
   "info.mapId": "Map ID",
   "info.notLoggedIn": "Not logged in",
+  "info.pageType.map": "map",
+  "info.pageType.home": "home",
+  "info.pageType.gameHome": "game page",
+  "info.pageType.guide": "guide",
+  "info.pageType.login": "login",
+  "info.pageType.unknown": "unknown",
 
   "profiles.notLoggedIn": "User not logged in.",
   "profiles.add": "Add a local profile",
@@ -103,8 +110,18 @@ const en = {
   "cloud.disconnect": "Disconnect",
   "cloud.saveNow": "Save now",
   "cloud.savedNow": "Saved to Google Drive",
-  "cloud.check": "Check cloud",
+  "cloud.check": "Check the saved copy",
   "cloud.loadNow": "Load from cloud",
+  "cloud.loadedNowDetails":
+    "Loaded from the cloud: {games} game(s), {locations} location(s)",
+  "cloud.loadedNoLocations":
+    "Loaded {games} game(s), but the cloud copy has no marks in it.",
+  "cloud.cloudEmpty":
+    "There is nothing to load yet: the cloud copy is empty.",
+  "cloud.manualHint":
+    "Automatic saving is off: the cloud copy changes only when you press Save now.",
+  "cloud.oneCopyHint":
+    "There is one cloud copy and it updates automatically a few seconds after a change, so loading it brings back the latest state, not an older one. Use a backup file to keep older copies.",
   "cloud.loadedNow": "Loaded from the cloud",
   "cloud.loadConfirm": "Replace local data with the cloud copy?",
   "cloud.clientId": "Google OAuth Client ID",
@@ -119,6 +136,9 @@ const en = {
   "cloud.clientIdRequired": "Enter a Client ID first.",
   "cloud.saveFailed": "Failed to save to the cloud",
   "cloud.loadFailed": "Failed to load from the cloud",
+  "cloud.checkFound": "Saved copy found: {time}",
+  "cloud.checkEmpty":
+    "There is no saved copy in the cloud yet.",
   "cloud.checkFailed": "Failed to check the cloud",
   "cloud.driveScopeMissing":
     "Google did not grant Drive access. Add https://www.googleapis.com/auth/drive.file under Data Access in your Google Cloud project, then press Connect Google Drive again.",
@@ -149,6 +169,13 @@ const en = {
   "loading.initializing": "FMG Initializing...",
 
   "language.label": "Language",
+  "settings.language": "Language",
+  "settings.cloud": "Cloud backup",
+  "settings.autoCloudSave": "Save to the cloud automatically",
+  "settings.autoCloudSaveHint":
+    "Changes go to the cloud a few seconds after you make them. Save now always works.",
+  "settings.autoCloudSaveLocked":
+    "Connect Google Drive on the Cloud tab to turn this on.",
   "language.en": "English",
   "language.ru": "Русский",
 
@@ -222,6 +249,7 @@ const ru: Record<MessageKey, string> = {
   "tabs.profiles": "Профили",
   "tabs.data": "Данные",
   "tabs.cloud": "Облако",
+  "tabs.settings": "Настройки",
 
   "header.toggle": "Включить или выключить расширение",
   "header.reload": "Перезагрузить расширение",
@@ -240,6 +268,12 @@ const ru: Record<MessageKey, string> = {
   "info.map": "Карта",
   "info.mapId": "ID карты",
   "info.notLoggedIn": "Не выполнен вход",
+  "info.pageType.map": "карта",
+  "info.pageType.home": "главная",
+  "info.pageType.gameHome": "страница игры",
+  "info.pageType.guide": "гайд",
+  "info.pageType.login": "вход",
+  "info.pageType.unknown": "неизвестно",
 
   "profiles.notLoggedIn": "Аккаунт не определён.",
   "profiles.add": "Добавить локальный профиль",
@@ -293,8 +327,18 @@ const ru: Record<MessageKey, string> = {
   "cloud.disconnect": "Отключить",
   "cloud.saveNow": "Сохранить сейчас",
   "cloud.savedNow": "Сохранено в Google Диск",
-  "cloud.check": "Проверить облако",
+  "cloud.check": "Проверить сохранение",
   "cloud.loadNow": "Загрузить из облака",
+  "cloud.loadedNowDetails":
+    "Загружено из облака: игр {games}, отметок {locations}",
+  "cloud.loadedNoLocations":
+    "Загружено игр: {games}, но в копии из облака нет ни одной отметки.",
+  "cloud.cloudEmpty":
+    "Загружать пока нечего: копия в облаке пустая.",
+  "cloud.manualHint":
+    "Автосохранение выключено: копия в облаке меняется только по кнопке «Сохранить сейчас».",
+  "cloud.oneCopyHint":
+    "Копия в облаке одна и обновляется автоматически через несколько секунд после изменения, поэтому загрузка возвращает последнее состояние, а не более раннее. Для старых копий делайте бэкап в файл.",
   "cloud.loadedNow": "Данные загружены из облака",
   "cloud.loadConfirm": "Заменить локальные данные копией из облака?",
   "cloud.clientId": "Client ID Google",
@@ -309,6 +353,9 @@ const ru: Record<MessageKey, string> = {
   "cloud.clientIdRequired": "Сначала укажите Client ID.",
   "cloud.saveFailed": "Не удалось сохранить в облако",
   "cloud.loadFailed": "Не удалось загрузить из облака",
+  "cloud.checkFound": "Сохранение найдено: {time}",
+  "cloud.checkEmpty":
+    "Сохранения в облаке пока нет.",
   "cloud.checkFailed": "Не удалось проверить облако",
   "cloud.driveScopeMissing":
     "Google не выдал доступ к Диску. Добавьте https://www.googleapis.com/auth/drive.file в раздел Data Access проекта Google Cloud и нажмите «Подключить Google Диск» заново.",
@@ -340,6 +387,13 @@ const ru: Record<MessageKey, string> = {
   "loading.initializing": "FMG запускается...",
 
   "language.label": "Язык",
+  "settings.language": "Язык",
+  "settings.cloud": "Облачный бэкап",
+  "settings.autoCloudSave": "Сохранять в облако автоматически",
+  "settings.autoCloudSaveHint":
+    "Изменения уходят в облако через несколько секунд после действия. Кнопка «Сохранить сейчас» работает всегда.",
+  "settings.autoCloudSaveLocked":
+    "Подключите Google Диск на вкладке «Облако», чтобы включить.",
   "language.en": "English",
   "language.ru": "Русский",
 

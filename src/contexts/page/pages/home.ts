@@ -6,6 +6,10 @@ export class HomePage extends Page {
   }
 
   public info(): Record<string, any> {
-    return {};
+    return {
+      pageType: "home",
+      state: "running",
+      userId: window.user?.id ?? "not logged in",
+    };
   }
 }

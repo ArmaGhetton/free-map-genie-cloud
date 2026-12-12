@@ -2,7 +2,10 @@ import {
   downloadBackupFile,
   findBackupFile,
   uploadBackupFile,
+  BACKUP_FILE_NAME,
 } from "@/common/google/drive";
+import { SaveHelper } from "@/common/storage/saves";
+import { SerializedFile } from "@/common/storage/saves/file";
 
 import type { UserData } from "../format";
 
@@ -20,6 +23,8 @@ export interface DriveStatus {
   lastSavedAt: number | null;
   lastCheckedAt: number | null;
   cloudSavedAt: string | null;
+  /** Mirrors changes automatically when on; manual saves always work. */
+  autoSave: boolean;
 }
 
 const AUTOSAVE_DEBOUNCE_MS = 5000;
@@ -141,7 +146,10 @@ export class DriveSync {
     return payload.email ?? null;
   }
 
-  public async status(configured: boolean): Promise<DriveStatus> {
+  public async status(
+    configured: boolean,
+    autoSave = false
+  ): Promise<DriveStatus> {
     await this.ensureLoaded();
     return {
       configured,
@@ -150,6 +158,7 @@ export class DriveSync {
       lastSavedAt: this.lastSavedAt,
       lastCheckedAt: this.lastCheckedAt,
       cloudSavedAt: this.cloudSavedAt,
+      autoSave,
     };
   }
 
@@ -262,22 +271,36 @@ export class DriveSync {
       return null;
     }
 
-    const parsed = JSON.parse(download.content) as {
-      version?: number;
-      userId?: number;
-      games?: Record<string, UserData>;
-    };
+    // Parse with the same reader the file import uses. The backup stores marks
+    // as an array of ids, while storage wants an object of `id -> true`;
+    // feeding the array straight into storage turned the indexes (0, 1, 2...)
+    // into location ids, so the import reported marks but the map showed none.
+    const { saves } = new SaveHelper().read([
+      new SerializedFile(BACKUP_FILE_NAME, download.content),
+    ]);
 
-    if (parsed.version !== 3 || typeof parsed.userId !== "number" || !parsed.games) {
+    const save = saves[0];
+    if (!save) {
       throw new Error("The cloud backup has an unexpected format.");
     }
 
-    await this.restoreSnapshot(parsed.userId, parsed.games);
+    await this.restoreSnapshot(save.userId ?? 0, save.games);
 
     this.lastCheckedAt = Date.now();
     this.lastSavedAt = this.lastCheckedAt;
     this.cloudSavedAt = download.info.modifiedTime;
+    await this.persist();
 
-    return download.info;
+    const games = Object.values(save.games);
+    const locations = games.reduce(
+      (total, game) => total + Object.keys(game.locations ?? {}).length,
+      0
+    );
+
+    return {
+      ...download.info,
+      games: games.length,
+      locations,
+    };
   }
 }

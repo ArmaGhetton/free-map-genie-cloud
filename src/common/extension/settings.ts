@@ -21,6 +21,18 @@ export class ExtensionSettings {
       fallback: "",
     });
   }
+
+  /**
+   * Off by default: the cloud copy is only updated when the user presses Save
+   * now, so nothing is overwritten behind their back. Turning it on mirrors
+   * every change a few seconds later.
+   */
+  @LazyGetter()
+  public static get autoCloudSave() {
+    return storage.defineItem<boolean>("local:autoCloudSave", {
+      fallback: false,
+    });
+  }
 }
 
 /** The client id to use right now: the user's own choice, else the shipped one. */

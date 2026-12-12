@@ -83,7 +83,7 @@ export const importFromMapgenieAccountAsync = createAppAsyncThunk<void, void>(
   async (_, { extra: { services } }) => {
     try {
       await services.client.importFromMapgenieAccount();
-      await services.background.reloadActiveTab();
+      await services.background.reloadMapgenieTabs();
       toastr.success(t("toast.success"), t("toast.importOk"));
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.importFail"));
@@ -97,7 +97,7 @@ export const clearMapDataAsync = createAppAsyncThunk<void, void>(
   async (_, { extra: { services } }) => {
     try {
       await services.client.clearMap();
-      await services.background.reloadActiveTab();
+      await services.background.reloadMapgenieTabs();
       toastr.success(t("toast.success"), t("toast.mapCleared"));
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.mapClearFail"));
@@ -111,7 +111,7 @@ export const clearGameDataAsync = createAppAsyncThunk<void, void>(
   async (_, { extra: { services } }) => {
     try {
       await services.client.clearGame();
-      await services.background.reloadActiveTab();
+      await services.background.reloadMapgenieTabs();
       toastr.success(t("toast.success"), t("toast.gameCleared"));
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.gameClearFail"));
@@ -160,7 +160,7 @@ export const restoreFromFileAsync = createAppAsyncThunk<
     }
 
     await services.backend.import(games);
-    await services.background.reloadActiveTab();
+    await services.background.reloadMapgenieTabs();
     localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
     toastr.success(t("toast.success"), t("data.restoreOk"));
     return true;

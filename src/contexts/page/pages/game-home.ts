@@ -16,6 +16,12 @@ export class GameHomePage extends Page {
   }
 
   public async info(): Promise<Record<string, any>> {
-    return {};
+    return {
+      pageType: "game-home",
+      state: "running",
+      userId: window.user?.id ?? "not logged in",
+      game: window.game?.title ?? null,
+      gameId: window.game?.id ?? null,
+    };
   }
 }

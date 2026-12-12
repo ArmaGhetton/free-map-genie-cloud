@@ -127,9 +127,10 @@ a token that does not include it, and the first Drive call fails with
 Once connected, the tab shows the account, **last saved**, **last checked** and
 the **cloud copy** time, with three buttons:
 
-- **Save now** uploads immediately (changes are also saved automatically a few
-  seconds after you mark something).
-- **Check cloud** only reads the cloud file's timestamp.
+- **Save now** uploads immediately. Automatic saving is off by default and can be
+  turned on in the **Settings** tab once Drive is connected.
+- **Check the saved copy** reads the file's timestamp without touching your data
+  and reports when the cloud copy was last saved.
 - **Load from cloud** replaces local data with the cloud copy, after a
   confirmation.
 

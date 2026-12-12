@@ -40,48 +40,100 @@ class BackendService {
   }
 
   private async restoreSnapshot(
-    userId: number,
+    _userId: number,
     games: Record<string, UserData>
   ) {
-    await this.database.import(userId, games as Record<number, UserData>);
+    // Import into the profile that is active *now*, not the one stored in the
+    // file. The file may have been made under a real account, a guest profile
+    // or another machine, and writing to that id would put the restored data
+    // in a bucket the current map never reads - the map would stay at 0 even
+    // though the import "succeeded".
+    const active = await this.database.profiles.getActive();
+    if (!active) {
+      throw new Error("No active profile to restore into.");
+    }
+
+    logger.debug(`Restoring ${Object.keys(games).length} game(s) into profile ${active.id}.`);
+    await this.database.import(active.id, games as Record<number, UserData>);
   }
 
   public async driveIsConfigured() {
     return Boolean(await getDriveClientId());
   }
 
+  /**
+   * Every change calls this. The cloud copy is only updated automatically when
+   * the user turned that on, so a plain mark never overwrites their backup
+   * without permission.
+   */
+  private async scheduleCloudSave() {
+    try {
+      if (!(await ExtensionSettings.autoCloudSave.getValue())) return;
+      this.driveSync.scheduleSave();
+    } catch (error) {
+      logger.debug("Could not schedule the cloud save.", error);
+    }
+  }
+
+  public async getAutoCloudSave() {
+    return ExtensionSettings.autoCloudSave.getValue();
+  }
+
+  public async setAutoCloudSave(enabled: boolean) {
+    await ExtensionSettings.autoCloudSave.setValue(enabled);
+    return this.driveStatus();
+  }
+
   public async driveSetClientId(clientId: string) {
     await ExtensionSettings.driveClientId.setValue(clientId.trim());
   }
   public async driveStatus(): Promise<DriveStatus> {
-    return await this.driveSync.status(await this.driveIsConfigured());
+    return await this.driveSync.status(
+      await this.driveIsConfigured(),
+      await ExtensionSettings.autoCloudSave.getValue()
+    );
   }
 
   /** Opens the Google consent window and keeps the token in the session. */
   public async driveConnect(): Promise<DriveStatus> {
     const token = await this.background.getGoogleDriveToken();
     await this.driveSync.setToken(token);
-    return await this.driveSync.status(true);
+    return await this.driveSync.status(
+      true,
+      await ExtensionSettings.autoCloudSave.getValue()
+    );
   }
 
   public async driveDisconnect(): Promise<DriveStatus> {
     this.driveSync.clearToken();
-    return await this.driveSync.status(true);
+    return await this.driveSync.status(
+      true,
+      await ExtensionSettings.autoCloudSave.getValue()
+    );
   }
 
   public async driveSaveNow(): Promise<DriveStatus> {
     await this.driveSync.saveNow();
-    return await this.driveSync.status(true);
+    return await this.driveSync.status(
+      true,
+      await ExtensionSettings.autoCloudSave.getValue()
+    );
   }
 
   public async driveCheck() {
     await this.driveSync.check();
-    return await this.driveSync.status(true);
+    return await this.driveSync.status(
+      true,
+      await ExtensionSettings.autoCloudSave.getValue()
+    );
   }
 
   public async driveLoadNow() {
     const info = await this.driveSync.loadNow();
-    return { info, status: await this.driveSync.status(true) };
+    return { info, status: await this.driveSync.status(
+      true,
+      await ExtensionSettings.autoCloudSave.getValue()
+    ) };
   }
 
   /** Used by the popup to build a file the user saves to their own disk. */
@@ -161,7 +213,7 @@ class BackendService {
       presetOrdering: [],
       presets: [],
     });
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
   }
 
   public async import(games: Record<number, UserData>) {
@@ -171,7 +223,7 @@ class BackendService {
     }
 
     await this.database.import(user.id, games);
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
   }
 
   public async export(userId: number, gameId?: number) {
@@ -189,12 +241,12 @@ class BackendService {
   public async copyProfileData(fromKey: Key, toKey: Key) {
     const data = await this.database.getData(fromKey);
     await this.database.setData(toKey, data);
-    this.driveSync.scheduleSave(toKey);
+    void this.scheduleCloudSave();
   }
 
   public async removeData(key: Key) {
     await this.database.removeData(key);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   /** Drops every saved record of one game in the active profile. */
@@ -205,22 +257,22 @@ class BackendService {
     }
 
     await this.database.removeData(new Key(gameId, active.id));
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
   }
 
   public async markLocationFound(key: Key, locationId: number, found: boolean) {
     await this.database.locations.setFound(key, locationId, found);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   public async deleteLocations(key: Key, locationIds: number[]) {
     await this.database.locations.deleteIds(key, locationIds);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   public async trackCategory(key: Key, categoryId: number, track: boolean) {
     await this.database.categories.setTracked(key, categoryId, track);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   public async getCategoryFilters(key: Key) {
@@ -229,26 +281,26 @@ class BackendService {
 
   public async setCategoryFilters(key: Key, filters: Record<number, boolean>) {
     await this.database.categoryFilters.set(key, filters);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   public async addNote(key: Key, note: Omit<MG.Note, "id" | "created_at">) {
     const created_at = new Date().toISOString();
     const id = await this.database.notes.add(key, { ...note, created_at });
     const user_id = key.userId;
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
     return { ...note, user_id, created_at, id };
   }
 
   public async updateNote(id: string, updates: Partial<MG.Note>) {
     const result = await this.database.notes.update(id, updates);
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
     return result;
   }
 
   public async deleteNote(noteId: string) {
     const result = await this.database.notes.delete(noteId);
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
     return result;
   }
 
@@ -267,7 +319,7 @@ class BackendService {
 
         await this.reorderPresets(key, [...ordering, id]);
 
-        this.driveSync.scheduleSave(key);
+        void this.scheduleCloudSave();
         return { ...preset, order, id };
       }
     );
@@ -276,12 +328,12 @@ class BackendService {
   public async deletePreset(presetId: number) {
     await this.database.presets.delete(presetId);
     await this.database.presetsOrdering.delete(presetId);
-    this.driveSync.scheduleSave();
+    void this.scheduleCloudSave();
   }
 
   public async reorderPresets(key: Key, ordering: number[]) {
     await this.database.presetsOrdering.set(key, ordering);
-    this.driveSync.scheduleSave(key);
+    void this.scheduleCloudSave();
   }
 
   public async getBookmarks() {

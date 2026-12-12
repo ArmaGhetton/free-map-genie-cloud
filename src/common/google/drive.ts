@@ -46,14 +46,19 @@ const ensureOk = async (response: Response, what: string) => {
   );
 };
 
-/** Finds the backup file, or returns null when the account has none yet. */
-export const findBackupFile = async (
+/**
+ * Lists every backup file in the account, newest first. Sorting matters: a
+ * failed upload can leave a second file with the same name, and picking an
+ * arbitrary one made "last saved" and "cloud copy" disagree.
+ */
+export const listBackupFiles = async (
   token: string
-): Promise<DriveFileInfo | null> => {
+): Promise<DriveFileInfo[]> => {
   const params = new URLSearchParams({
     q: `name='${BACKUP_FILE_NAME}' and trashed=false`,
     fields: "files(id,modifiedTime,size)",
-    pageSize: "1",
+    orderBy: "modifiedTime desc",
+    pageSize: "20",
   });
 
   const response = await ensureOk(
@@ -64,7 +69,26 @@ export const findBackupFile = async (
   );
 
   const payload = (await response.json()) as { files?: DriveFileInfo[] };
-  return payload.files?.[0] ?? null;
+  return payload.files ?? [];
+};
+
+/** Finds the newest backup file, or returns null when there is none yet. */
+export const findBackupFile = async (
+  token: string
+): Promise<DriveFileInfo | null> => {
+  const files = await listBackupFiles(token);
+  return files[0] ?? null;
+};
+
+/** Moves a file to the trash. */
+export const deleteFile = async (token: string, fileId: string) => {
+  await ensureOk(
+    await fetch(`${DRIVE_API}/files/${fileId}`, {
+      method: "DELETE",
+      headers: authHeaders(token),
+    }),
+    "Drive file delete"
+  );
 };
 
 /** Creates or replaces the backup file and returns its new metadata. */
@@ -102,7 +126,22 @@ export const uploadBackupFile = async (
     "Drive backup upload"
   );
 
-  return (await response.json()) as DriveFileInfo;
+  const uploaded = (await response.json()) as DriveFileInfo;
+
+  // Clean up duplicates left by an earlier failed upload, otherwise the app
+  // keeps reading one file while writing the other.
+  try {
+    const all = await listBackupFiles(token);
+    for (const file of all) {
+      if (file.id !== uploaded.id) {
+        await deleteFile(token, file.id);
+      }
+    }
+  } catch (error) {
+    logger.debug("Could not remove duplicate backup files.", error);
+  }
+
+  return uploaded;
 };
 
 /** Downloads the backup file contents, or null when there is no file yet. */
