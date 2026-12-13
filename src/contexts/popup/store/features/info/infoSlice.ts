@@ -17,7 +17,10 @@ export const getInfoAsync = createAppAsyncThunk<Record<string, any>, void>(
   "info/getInfo",
   async (_, { extra: { services } }) => {
     try {
-      return services.page.getInfo();
+      // `await` matters: without it a rejected promise escaped the try block,
+      // the thunk failed and the loading flag stayed on forever, which showed
+      // up as an endless spinner on pages where the backend is absent.
+      return await services.page.getInfo();
     } catch (e) {
       toastr.error(t("toast.error"), t("toast.infoGet"));
       logger.error("Failed to get info", e);
@@ -37,6 +40,9 @@ export const infoSlice = createSlice({
       })
       .addCase(getInfoAsync.fulfilled, (state, action) => {
         state.data = action.payload;
+        state.loading = false;
+      })
+      .addCase(getInfoAsync.rejected, (state) => {
         state.loading = false;
       });
   },

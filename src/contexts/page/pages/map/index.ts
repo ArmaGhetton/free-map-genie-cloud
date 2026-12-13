@@ -1,5 +1,6 @@
 import { Page } from "../page";
 import { UI } from "./ui";
+import { installMassMark } from "./massMark";
 
 import { Client } from "@/common/client";
 import { activateBlockedMapgenieScript } from "@/common/mapgenie";
@@ -653,6 +654,8 @@ export class MapPage extends Page {
       // until the page is reloaded a second time.
       void dataLoading.then(() => this.syncSavedLocationsToMap());
     }
+
+    installMassMark();
 
     await this.ui.mount();
 

@@ -26,6 +26,9 @@ const INFO_VALUES: Record<string, Record<string, MessageKey>> = {
     login: "info.pageType.login",
     unknown: "info.pageType.unknown",
   },
+  state: {
+    running: "info.state.running",
+  },
 };
 
 const isRed = (name: string, value: any) => {

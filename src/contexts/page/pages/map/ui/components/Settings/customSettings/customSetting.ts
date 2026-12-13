@@ -4,6 +4,11 @@ import { StorageEntry } from "./storageEntry";
 
 export { StorageEntry };
 
+/** MapGenie can take a long time to publish its globals on a cold start. */
+const INIT_TIMEOUT = 120000;
+const LOAD_TIMEOUT = 60000;
+const GLOBALS_TIMEOUT = 120000;
+
 export abstract class CustomSetting {
   public abstract readonly label: string;
 
@@ -25,19 +30,19 @@ export abstract class CustomSetting {
     Promise.resolve()
       .then(async () => {
         // A map boots in stages (map script replay included), and on a cold
-        // or busy machine that can take well over 10s. Timing the settings
-        // out that early only produced console errors and left them
-        // half-initialised, so wait as long as the map genuinely needs.
+        // or busy machine mapManager can appear well past a minute, especially
+        // with ads loading around it. A short timeout marked every setting as
+        // broken and they never came back, so wait generously.
         await this.withTimeout(
           Promise.resolve().then(() => this.init()),
-          30000,
+          INIT_TIMEOUT,
           `Initializing setting "${this.label}"`
         );
 
         if (this.applicable) {
           await this.withTimeout(
             Promise.resolve().then(() => this.load()),
-            15000,
+            LOAD_TIMEOUT,
             `Loading setting "${this.label}"`
           );
         }
@@ -80,9 +85,9 @@ export abstract class CustomSetting {
   }
 
   protected async waitForMapManager() {
-    // waitForProperty has its own 10s default, which a cold boot can exceed
+    // waitForProperty has its own default, which a cold boot can exceed
     // while the map script is still being replayed.
-    return waitForProperty(window, "mapManager", 30000);
+    return waitForProperty(window, "mapManager", GLOBALS_TIMEOUT);
   }
 
   private async waitForMapObject(timeout = 5000) {
@@ -125,7 +130,7 @@ export abstract class CustomSetting {
   }
 
   protected async waitForStore() {
-    return waitForProperty(window, "store", 30000);
+    return waitForProperty(window, "store", GLOBALS_TIMEOUT);
   }
 
   protected get store() {
@@ -137,7 +142,7 @@ export abstract class CustomSetting {
   }
 
   protected async waitForGameId() {
-    await waitForProperty(window, "game", 30000);
+    await waitForProperty(window, "game", GLOBALS_TIMEOUT);
     return window.game!.id;
   }
 

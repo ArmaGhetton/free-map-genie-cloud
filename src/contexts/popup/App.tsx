@@ -1,7 +1,9 @@
 import { useAppDispatch, useAppSelector } from "./hooks";
 import {
   selectAppLoading,
+  selectAppConnected,
   injectIconFontAsync,
+  updateConnectedStatusAsync,
 } from "./store/features/app/appSlice";
 
 import { useI18n } from "@/common/i18n/react";
@@ -24,10 +26,12 @@ import { Settings } from "./store/features/settings/Settings";
 function App() {
   const dispatch = useAppDispatch();
   const loading = useAppSelector(selectAppLoading);
+  const connected = useAppSelector(selectAppConnected);
   const { t } = useI18n();
 
   React.useEffect(() => {
     dispatch(injectIconFontAsync());
+    dispatch(updateConnectedStatusAsync());
   }, []);
 
   React.useLayoutEffect(() => {
@@ -47,9 +51,13 @@ function App() {
             <TabView name="bookmarks" label={t("tabs.bookmarks")} icon="bookmark">
               <Bookmarks />
             </TabView>
-            <TabView name="page" label={t("tabs.page")} icon="file">
-              <Info />
-            </TabView>
+            {/* Only meaningful on a MapGenie page: there is no page script to
+                ask anywhere else, so the tab is hidden instead of spinning. */}
+            {connected && (
+              <TabView name="page" label={t("tabs.page")} icon="file">
+                <Info />
+              </TabView>
+            )}
             <TabView name="profiles" label={t("tabs.profiles")} icon="user">
               <Profiles />
             </TabView>

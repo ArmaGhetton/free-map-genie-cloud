@@ -42,6 +42,8 @@ export class MountableComponent<P extends {}> {
 
   public unmount() {
     this.root?.unmount();
+    // Allow mounting again later: a page can rebuild the container we live in.
+    this.root = undefined;
     this.onUnmounted();
   }
 

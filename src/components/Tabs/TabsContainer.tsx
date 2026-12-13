@@ -4,40 +4,44 @@ import { Tab } from "./Tab";
 import style from "./Tabs.module.scss";
 
 export type TabViewElement = React.ReactElement<TabView.Props, typeof TabView>;
+
+const getTabViews = (children: React.ReactNode): TabViewElement[] =>
+  React.Children.toArray(children).filter(
+    React.isValidElement
+  ) as TabViewElement[];
+
 export const TabsContainer = (props: TabsContainer.Props) => {
-  const pages = React.Children.map(props.children ?? [], (child) => ({
-    name: child.props.name,
-    label: child.props.label,
-    icon: child.props.icon,
-  }));
+  // Tabs can be conditional: the page tab only exists on MapGenie. Anything
+  // that is not an element (false, null) is simply skipped.
+  const views = getTabViews(props.children);
 
   const [currentPageName, setCurrentPageName] = React.useState(
-    pages?.[0]?.name ?? ""
+    views[0]?.props.name ?? ""
   );
 
   return (
     <div className={style.tabsContainer}>
       <div className={style.tabBar}>
-        {pages.map((page) => (
+        {views.map((view) => (
           <Tab
-            key={page.name}
-            name={page.name}
-            label={page.label}
-            icon={page.icon}
-            selected={page.name === currentPageName}
+            key={view.props.name}
+            name={view.props.name}
+            label={view.props.label}
+            icon={view.props.icon}
+            selected={view.props.name === currentPageName}
             onClick={(name) => setCurrentPageName(name)}
           />
         ))}
       </div>
       <div className={style.tabViews}>
-        {React.Children.map(props.children ?? [], (child) => (
+        {views.map((view) => (
           <div
             className={clsx(style.tabViewContainer, {
-              [style.active]: child.props.name === currentPageName,
+              [style.active]: view.props.name === currentPageName,
             })}
-            key={child.props.name}
+            key={view.props.name}
           >
-            {child}
+            {view}
           </div>
         ))}
       </div>
@@ -47,6 +51,6 @@ export const TabsContainer = (props: TabsContainer.Props) => {
 
 export namespace TabsContainer {
   export interface Props {
-    children?: TabViewElement | TabViewElement[];
+    children?: React.ReactNode;
   }
 }

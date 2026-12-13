@@ -1,3 +1,5 @@
+import { t } from "@/common/i18n";
+
 import { Button } from "../Button";
 import { Panel } from "../Panel";
 import { Modal } from "./Modal";
@@ -6,9 +8,9 @@ import style from "./Confirm.module.scss";
 
 export const Confirm = ({
   visible = false,
-  message = "Are you sure?",
-  acceptText = "Confirm",
-  cancelText = "Cancel",
+  message = t("confirm.message"),
+  acceptText = t("confirm.accept"),
+  cancelText = t("confirm.cancel"),
   onConfirm,
 }: Confirm.Props) => {
   return (

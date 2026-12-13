@@ -45,4 +45,9 @@ export class IntegratedComponent<P extends {}> extends MountableComponent<P> {
     super.unmount();
     this.parentElement?.remove();
   }
+
+  /** The element this component renders into, if it is mounted. */
+  public get element(): HTMLElement | undefined {
+    return this.parentElement;
+  }
 }

@@ -25,46 +25,58 @@ export const Setting = (props: Setting.Props) => {
   const onClick = () => {
     setEnabled((prev) => {
       const newValue = !prev;
-      props.setting.onChange(newValue);
+      try {
+        // A setting whose map globals arrived late may still throw here; the
+        // row must stay usable instead of breaking the whole list.
+        props.setting.onChange(newValue);
+      } catch (error) {
+        logger.warn("Could not change setting.", error);
+      }
       return newValue;
     });
   };
 
-  if (props.setting.failed || !props.setting.applicable) {
+  // A failed initialisation must not hide the row: on a slow boot the map can
+  // publish its globals after the timeout, and the switch would stay usable.
+  if (!props.setting.applicable) {
     return null;
   }
 
   return (
     <div
-      className={clsx(
-        "checkbox-wrapper",
-        style.setting,
-        loading && style.skeleton
-      )}
+      className={clsx(style.setting, loading && style.skeleton)}
       onClick={onClick}
+      role="checkbox"
+      aria-checked={enabled}
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
     >
-      {loading && (
-        <Loading
-          className={style.spinner}
-          loading={true}
-          spinnerSize={"1rem"}
-        />
-      )}
-      <div
-        className={clsx(
-          "custom-checkbox",
-          "settings-checkbox",
-          style.customCheckbox
-        )}
+      <span className={style.label}>{props.setting.label}</span>
+
+      {/* Own box instead of Bootstrap's ::after: the site theme overrides that
+          rule, so the tick never appeared even though the setting worked. */}
+      <span
+        className={clsx(style.box, enabled && style.checked)}
+        aria-hidden="true"
       >
-        <input
-          type="checkbox"
-          className="custom-control-input"
-          checked={enabled}
-          readOnly
-        />
-        <label className="custom-control-label">{props.setting.label}</label>
-      </div>
+        {enabled && (
+          <svg viewBox="0 0 16 16" className={style.tick}>
+            <path
+              d="M3.5 8.5l3 3 6-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </span>
     </div>
   );
 };

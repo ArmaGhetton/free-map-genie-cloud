@@ -1,24 +1,50 @@
 .setting {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  cursor: pointer;
+  user-select: none;
 
-  .spinner,
-  .custom-checkbox {
-    grid-column: 1;
-    grid-row: 1;
+  .label {
+    flex: 1 1 auto;
+    line-height: 1.25;
+  }
+
+  .box {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border-color, #c8c8c8);
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &.checked {
+      border-color: var(--accent-color, #7cb342);
+      background: var(--accent-color, #7cb342);
+    }
+  }
+
+  .tick {
+    width: 14px;
+    height: 14px;
+    display: block;
   }
 
   &.skeleton {
-    // width: 300px;
-    // background: var(--popup-button-highlight-color);
     position: relative;
     overflow: hidden;
 
-    .custom-checkbox {
+    .box {
       opacity: 0;
-      pointer-events: none;
     }
 
-    /* Shine layer */
     &::after {
       content: "";
       position: absolute;
@@ -29,7 +55,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        color-mix(in srgb, var(--accent-color), transparent 60%),
+        color-mix(in srgb, var(--accent-color, #7cb342), transparent 60%),
         transparent
       );
       animation: shine 1.4s infinite;
@@ -37,7 +63,6 @@
   }
 }
 
-/* Animation */
 @keyframes shine {
   100% {
     left: 100%;

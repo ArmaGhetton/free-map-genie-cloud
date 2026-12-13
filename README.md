@@ -45,6 +45,8 @@ This fork fixes that class of failure and keeps the checks honest:
   exporting or importing anything.
 - **The interface is bilingual**, English and Russian, with a switcher in the
   popup.
+- **Mass marking**: a middle click on a category filter marks or unmarks every
+  location in it at once, for repeatable resources like herbs.
 - **CI needs no account** and runs against the real site, so a green check means
   the extension still works.
 
@@ -78,6 +80,20 @@ notices shown on map pages. Strings live in `src/common/i18n/index.ts`, and a
 missing or renamed key is a type error.
 
 ![Russian popup](docs/screenshots/popup-ru.png)
+
+### Map settings
+
+Our switches live in the map's own Settings panel, under a **Free Map Genie
+Cloud** heading that separates them from the site's settings:
+
+- **Hide found locations** — hides the marks you already found and leaves only
+  the unfound ones; remembered per game.
+- **Middle click marks the whole filter** — a middle click on a category filter
+  marks every location in it as found. A second click (or Shift + click)
+  removes the marks. Can be turned off if you do not want it.
+- **Show notes on load** — opens the notes layer automatically after the map
+  loads.
+- **Remember category filters** — keeps the category filters between visits.
 
 ## Local data and backup
 

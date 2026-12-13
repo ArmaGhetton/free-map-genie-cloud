@@ -12,6 +12,55 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-13
+
+### Added
+
+- Middle click on a category in the map sidebar marks every location of that
+  category as found, with a confirmation and a progress indicator. Repeatable
+  resources such as herbs no longer need a thousand clicks.
+- Our map settings sit under their own **Free Map Genie Cloud** heading with a
+  separator, so they are not mistaken for the site's own settings.
+
+- Mass marking can be switched off in the map settings (**Middle click marks the
+  whole filter**), so nobody is forced to use it. It is on by default, and when
+  it is off the browser keeps its usual middle-click behaviour.
+- The action is reversible: when everything in the category is already found,
+  the same click offers to remove the marks, and Shift + middle click removes
+  them even when only some are found.
+
+### Fixed
+
+- The shared confirmation dialog said Confirm and Cancel in English, and the
+  Page tab showed "running" untranslated; page type values are translated too,
+  with "Map" capitalised.
+- Mass-mark completion now reads "Filter «X». Marked: N." and "Filter «X».
+  Unmarked: N." instead of the old wording.
+
+- Custom map settings could be missing from the Settings panel entirely. They
+  waited for map globals with a 30 second timeout, were marked broken when a
+  slow boot exceeded it, and were then hidden for good. They now wait longer,
+  stay visible when initialisation is late and are re-attached if the site
+  rebuilds the panel.
+- **Hide found locations** is a plain switch: ticked hides the marks you have
+  already found and leaves only the unfound ones, unticked brings everything
+  back. The choice is remembered per game, so a reload keeps the map as you left
+  it, and the site's own button keeps working.
+
+- The tick never showed in those checkboxes: the site theme overrides
+  Bootstrap's `::after` rule, so the switch worked while looking off. Custom
+  settings now draw their own box and tick.
+
+## [4.1.1] - 2026-12-12
+
+### Fixed
+
+- The **Page** tab is hidden outside MapGenie, where there is no page script to
+  ask, instead of showing a spinner that never ends.
+- The endless spinner itself came from the info request: the promise was
+  returned without `await`, so its rejection escaped and the loading flag was
+  never cleared.
+
 ## [4.1.0] - 2026-12-12
 
 ### Added
@@ -292,7 +341,9 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.1...v4.2.0
+[4.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
