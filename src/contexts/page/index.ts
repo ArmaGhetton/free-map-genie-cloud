@@ -11,6 +11,9 @@ import pageService from "@/services/page.service";
 import extensionService from "@/services/extension.service";
 import backendService from "@/services/backend.service";
 
+import { t } from "@/common/i18n";
+import { showMapLoadError } from "@/common/mapgenie/mapLoadError";
+
 import { HomePage } from "./pages/home";
 import { GameHomePage } from "./pages/game-home";
 import { MapPage } from "./pages/map";
@@ -143,6 +146,30 @@ const initializeBackendUserState = async (
   }
 };
 
+/**
+ * Rare but real: MapGenie's own scripts sometimes stop half way, the layout is
+ * there but mapData/mapManager never arrive. Without a guard the page just sits
+ * there looking broken, so after a grace period we offer a reload.
+ */
+const startMapWatchdog = () => {
+  const GRACE_MS = 25000;
+
+  window.setTimeout(() => {
+    const mapReady =
+      Boolean(window.mapManager) &&
+      (window.mapData?.locations?.length ?? 0) > 0;
+
+    if (mapReady) return;
+    if (document.getElementById("fmg-map-load-error")) return;
+
+    logger.warn("Map did not finish loading in time, offering a reload.");
+    showMapLoadError({
+      message: t("notice.mapStuck"),
+      showOriginal: false,
+    });
+  }, GRACE_MS);
+};
+
 export default defineUnlistedScript(async () => {
   const extension = extensionService.use();
   let failed: boolean = false;
@@ -163,6 +190,10 @@ export default defineUnlistedScript(async () => {
     checkReload();
 
     logger.log(`Initializing page ${pageType} script.`);
+
+    if (pageType === "map") {
+      startMapWatchdog();
+    }
 
     MapgenieAdBlocker.start();
     MapgenieAdBlocker.removePrivacyPopup();

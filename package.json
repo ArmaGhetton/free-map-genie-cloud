@@ -2,7 +2,7 @@
   "name": "fmg",
   "description": "PRO-функции MapGenie бесплатно: карты, маркеры и ваши отметки. Необязательный облачный бэкап.",
   "private": true,
-  "version": "4.2.0",
+  "version": "4.3.0",
   "author": "ArmaGhetton",
   "homepage": "https://github.com/ArmaGhetton/free-map-genie-cloud",
   "type": "module",

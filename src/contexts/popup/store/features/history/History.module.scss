@@ -1,0 +1,224 @@
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+
+      .title {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .count {
+        font-size: 0.7rem;
+        color: var(--color-muted, #9a9a9a);
+      }
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+
+      .filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--color-muted, #9a9a9a);
+        font: inherit;
+        font-size: 0.72rem;
+        cursor: pointer;
+
+        &:hover {
+          background: var(--item);
+          color: var(--color);
+        }
+
+        &.active {
+          border-color: var(--border);
+          background: var(--item);
+          color: var(--active);
+        }
+
+        .filter-count {
+          font-size: 0.65rem;
+          opacity: 0.7;
+        }
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+
+      .action {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 4px 10px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+
+      .action-secondary {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 4px 10px;
+        font-size: 0.68rem;
+        white-space: nowrap;
+        background: transparent;
+        color: var(--color-muted, #9a9a9a);
+      }
+    }
+  }
+
+  .empty {
+    padding: 28px 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--color-muted, #9a9a9a);
+  }
+
+  .groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 440px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+
+    .group-label {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 2px 0 4px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-muted, #9a9a9a);
+      background: var(--background, transparent);
+    }
+  }
+
+  /* Active entries are highlighted; undone ones lose the highlight. */
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    max-width: 100%;
+    padding: 2px 4px 2px 6px;
+    border-bottom: 1px solid var(--border);
+    border-left: 2px solid transparent;
+    font-size: 0.74rem;
+    box-sizing: border-box;
+
+    &:not(.undone-entry) {
+      border-left-color: var(--active);
+      background: color-mix(in srgb, var(--active) 10%, transparent);
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.undone-entry {
+      opacity: 0.45;
+      background: transparent;
+      border-left-color: transparent;
+    }
+
+    .icon {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--color-muted, #9a9a9a);
+      font-size: 0.8rem;
+      cursor: pointer;
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+
+      &:not(:disabled):hover {
+        color: var(--active);
+      }
+    }
+
+    .info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+
+      .entry-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .time {
+        flex: 0 0 auto;
+        margin-left: auto;
+        font-size: 0.62rem;
+        color: var(--color-muted, #9a9a9a);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    .undo {
+      width: auto;
+      flex: 0 0 auto;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      line-height: 1.5;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--color-muted, #9a9a9a);
+
+      &:not(:disabled):hover {
+        color: var(--active);
+        border-color: var(--active);
+      }
+    }
+
+    .undone {
+      flex: 0 0 auto;
+      font-size: 0.64rem;
+      color: var(--color-muted, #9a9a9a);
+    }
+  }
+}

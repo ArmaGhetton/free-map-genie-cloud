@@ -46,6 +46,10 @@ export class DexieDatabase implements Database {
     return this.repositories.profiles;
   }
 
+  public get history() {
+    return this.repositories.history;
+  }
+
   public get transaction() {
     return this.dexie.transaction.bind(this.dexie);
   }

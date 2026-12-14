@@ -46,7 +46,9 @@ This fork fixes that class of failure and keeps the checks honest:
 - **The interface is bilingual**, English and Russian, with a switcher in the
   popup.
 - **Mass marking**: a middle click on a category filter marks or unmarks every
-  location in it at once, for repeatable resources like herbs.
+  location in it at once.
+- **History with undo**: every change is logged, and the last action can be
+  reverted with one click.
 - **CI needs no account** and runs against the real site, so a green check means
   the extension still works.
 
@@ -94,6 +96,13 @@ Cloud** heading that separates them from the site's settings:
 - **Show notes on load** — opens the notes layer automatically after the map
   loads.
 - **Remember category filters** — keeps the category filters between visits.
+
+### History
+
+The **History** tab keeps a compact log of what changed: marks, notes and
+presets, grouped by day. Any entry can be undone, **Undo last action** reverts
+the most recent one, and the log can be cleared. Clicking the icon of a mark
+centres the map on it and highlights the marker for a moment.
 
 ## Local data and backup
 

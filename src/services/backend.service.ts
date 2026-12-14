@@ -260,9 +260,122 @@ class BackendService {
     void this.scheduleCloudSave();
   }
 
-  public async markLocationFound(key: Key, locationId: number, found: boolean) {
+  public async markLocationFound(
+    key: Key,
+    locationId: number,
+    found: boolean,
+    title?: string,
+    category?: string
+  ) {
     await this.database.locations.setFound(key, locationId, found);
+    await this.recordHistory(key, "location.set", {
+      locationId,
+      found,
+      title,
+      category,
+    });
     void this.scheduleCloudSave();
+  }
+
+  /** Appends one undoable action. Failures never break the action itself. */
+  private async recordHistory(
+    key: Key,
+    action: string,
+    payload: Record<string, unknown>
+  ) {
+    try {
+      // Always file the entry under the profile that is active now: the key
+      // can point at a guest or a native slot, and the history tab reads the
+      // active profile, so mixing them made the log look empty.
+      const active = await this.database.profiles.getActive();
+
+      await this.database.history.add({
+        user_id: active?.id ?? key.userId,
+        game_id: key.gameId,
+        at: Date.now(),
+        action,
+        payload,
+      });
+    } catch (error) {
+      logger.debug("Could not record history entry.", error);
+    }
+  }
+
+  public async getHistory(limit = 100) {
+    const active = await this.database.profiles.getActive();
+    if (!active) return this.database.history.listAll(limit);
+    return this.database.history.list(active.id, limit);
+  }
+
+  public async clearHistory() {
+    const active = await this.database.profiles.getActive();
+    if (!active) return;
+    await this.database.history.clear(active.id);
+  }
+
+  /** Reverts one entry. Returns false when it is missing or already undone. */
+  public async undoHistory(entryId: number) {
+    const entry = await this.database.history.get(entryId);
+    if (!entry || entry.undone) return false;
+
+    const key = new Key(entry.game_id, entry.user_id);
+
+    switch (entry.action) {
+      case "location.set": {
+        const { locationId, found } = entry.payload as {
+          locationId: number;
+          found: boolean;
+        };
+        await this.database.locations.setFound(key, locationId, !found);
+        break;
+      }
+      case "note.add": {
+        const { noteId } = entry.payload as { noteId: string };
+        await this.database.notes.delete(noteId);
+        break;
+      }
+      case "note.update": {
+        const { before } = entry.payload as {
+          before: Record<string, unknown>;
+        };
+        await this.database.notes.table.put(before as never);
+        break;
+      }
+      case "note.delete": {
+        const { note } = entry.payload as { note: Record<string, unknown> };
+        await this.database.notes.table.put(note as never);
+        break;
+      }
+      case "preset.add": {
+        const { presetId } = entry.payload as { presetId: number };
+        await this.database.presets.delete(presetId);
+        await this.database.presetsOrdering.delete(presetId);
+        break;
+      }
+      case "preset.delete": {
+        const { preset } = entry.payload as {
+          preset: Record<string, unknown>;
+        };
+        await this.database.presets.table.put(preset as never);
+        break;
+      }
+      default:
+        throw new Error(`This action cannot be undone: ${entry.action}`);
+    }
+
+    await this.database.history.markUndone(entryId);
+    void this.scheduleCloudSave();
+    return true;
+  }
+
+  /** Reverts the most recent entry that was not undone yet. */
+  public async undoLastHistory() {
+    const entries = await this.getHistory(100);
+    const entry = entries.find((item) => !item.undone);
+    if (!entry?.id) return null;
+
+    await this.undoHistory(entry.id);
+    return entry;
   }
 
   public async deleteLocations(key: Key, locationIds: number[]) {
@@ -288,18 +401,35 @@ class BackendService {
     const created_at = new Date().toISOString();
     const id = await this.database.notes.add(key, { ...note, created_at });
     const user_id = key.userId;
+    await this.recordHistory(key, "note.add", { noteId: id, title: note.title });
     void this.scheduleCloudSave();
     return { ...note, user_id, created_at, id };
   }
 
   public async updateNote(id: string, updates: Partial<MG.Note>) {
+    const before = await this.database.notes.table.get(id);
     const result = await this.database.notes.update(id, updates);
+    if (before) {
+      await this.recordHistory(
+        new Key(before.game_id, before.user_id),
+        "note.update",
+        { noteId: id, before }
+      );
+    }
     void this.scheduleCloudSave();
     return result;
   }
 
   public async deleteNote(noteId: string) {
+    const before = await this.database.notes.table.get(noteId);
     const result = await this.database.notes.delete(noteId);
+    if (before) {
+      await this.recordHistory(
+        new Key(before.game_id, before.user_id),
+        "note.delete",
+        { note: before }
+      );
+    }
     void this.scheduleCloudSave();
     return result;
   }
@@ -319,6 +449,10 @@ class BackendService {
 
         await this.reorderPresets(key, [...ordering, id]);
 
+        await this.recordHistory(key, "preset.add", {
+          presetId: id,
+          title: preset.title,
+        });
         void this.scheduleCloudSave();
         return { ...preset, order, id };
       }
@@ -326,8 +460,16 @@ class BackendService {
   }
 
   public async deletePreset(presetId: number) {
+    const before = await this.database.presets.table.get(presetId);
     await this.database.presets.delete(presetId);
     await this.database.presetsOrdering.delete(presetId);
+    if (before) {
+      await this.recordHistory(
+        new Key(before.game_id, before.user_id),
+        "preset.delete",
+        { preset: before }
+      );
+    }
     void this.scheduleCloudSave();
   }
 

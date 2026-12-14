@@ -40,6 +40,10 @@ export class RememberCategoryFiltersSetting extends CustomSetting {
   // clicks don't get saved back as if the user made them.
   private applying = true;
 
+  // True for the duration of one programmatic click, so the document listener
+  // can tell it apart from a real one.
+  private programmaticClick = false;
+
   public get enabled(): boolean {
     return true;
   }
@@ -92,7 +96,14 @@ export class RememberCategoryFiltersSetting extends CustomSetting {
       if (wanted === undefined || current === null) continue;
 
       if (current !== wanted) {
-        button.click();
+        this.programmaticClick = true;
+        try {
+          button.click();
+        } finally {
+          setTimeout(() => {
+            this.programmaticClick = false;
+          }, 0);
+        }
         clicks++;
       }
     }
@@ -134,13 +145,26 @@ export class RememberCategoryFiltersSetting extends CustomSetting {
     // need the category buttons here anyway.
     await this.waitForCategories();
 
-    // Settings are constructed before FMG fills in window.user, but by the time
-    // the categories have rendered it is set (or the user is anonymous).
+    // Settings are built before FMG fills in window.user. Waiting for it matters
+    // after an extension update: the page scripts restart, the account arrives a
+    // little later than the sidebar, and the saved filters used to be skipped.
+    if (!window.user) {
+      const deadline = Date.now() + 20000;
+      while (!window.user && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
+
     if (!window.user) return; // nothing to remember for anonymous users
 
     document.addEventListener(
       "click",
       (event) => {
+        // Our own restore clicks must not stop the restore or be saved back:
+        // before this guard the first programmatic click ended applying and
+        // wrote the pre-restore state, which looked like the filters reset.
+        if (this.programmaticClick) return;
+
         const target = event.target as HTMLElement | null;
         if (target?.closest?.("#categories button")) {
           // The user is now in control, so stop re-applying the saved state and
@@ -154,6 +178,13 @@ export class RememberCategoryFiltersSetting extends CustomSetting {
   }
 
   public async load(): Promise<void> {
+    if (!window.user) {
+      const deadline = Date.now() + 20000;
+      while (!window.user && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
+
     if (!window.user) {
       this.applying = false;
       return;
@@ -175,17 +206,13 @@ export class RememberCategoryFiltersSetting extends CustomSetting {
     // changes, then start saving the user's own toggles. stopApplying() also
     // runs as soon as the user clicks something, so we never fight them.
     const start = Date.now();
-    let lastCount = -1;
-    let stable = 0;
     this.applyTimer = setInterval(() => {
-      const count = this.categoryButtons().length;
-      const clicks = this.applySaved(saved);
+      this.applySaved(saved);
 
-      if (count === lastCount && clicks === 0) stable++;
-      else stable = 0;
-      lastCount = count;
-
-      if (stable >= 3 || Date.now() - start > 20000) {
+      // Keep restoring for a while: the sidebar is rebuilt several times while
+      // the map boots, and stopping at the first quiet moment let those redraws
+      // put the default visibility back.
+      if (Date.now() - start > 20000) {
         this.stopApplying();
       }
     }, 400);

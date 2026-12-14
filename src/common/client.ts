@@ -226,6 +226,14 @@ export class Client {
     this.et.removeEventListener(event, listener as EventListener);
   }
 
+  private locationInfo(id: number) {
+    const location = window.mapData?.locations?.find((item) => item.id === id);
+    return {
+      title: location?.title,
+      category: location?.category?.title,
+    };
+  }
+
   private registerHandlers() {
     if (!this.interceptor) return;
     if (!this.isLoggedIn) return;
@@ -237,7 +245,9 @@ export class Client {
         await this.backend.markLocationFound(
           this.key,
           Number(ctx.params.id),
-          true
+          true,
+          this.locationInfo(Number(ctx.params.id)).title,
+          this.locationInfo(Number(ctx.params.id)).category
         );
         this.et.dispatchEvent(
           new CustomEvent<Client.LocationEvent>("locationMarked", {
@@ -258,7 +268,9 @@ export class Client {
         await this.backend.markLocationFound(
           this.key,
           Number(ctx.params.id),
-          false
+          false,
+          this.locationInfo(Number(ctx.params.id)).title,
+          this.locationInfo(Number(ctx.params.id)).category
         );
         this.et.dispatchEvent(
           new CustomEvent<Client.LocationEvent>("locationMarked", {

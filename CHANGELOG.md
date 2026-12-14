@@ -12,6 +12,25 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-14
+
+### Added
+
+- **History tab** with a compact log of changes: marks, notes and presets,
+  grouped by day and filterable by type. Any entry can be undone, there is a
+  one-click **Undo last action**, and the log can be cleared.
+- Clicking the icon of a mark in the history centres the map on it and briefly
+  highlights the marker.
+
+### Fixed
+
+- Map settings no longer disappear when the page loads slowly.
+- Category filters are restored after reloads and extension updates.
+- If the map does not finish loading, a message with a reload button appears
+  instead of a half-loaded page.
+- Removed an outdated setting that no longer exists on the site.
+- Translation fixes in the confirmation dialog and on the Page tab.
+
 ## [4.2.0] - 2026-12-13
 
 ### Added

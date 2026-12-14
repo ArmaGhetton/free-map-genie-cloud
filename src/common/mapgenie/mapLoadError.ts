@@ -1,6 +1,8 @@
 import { t } from "@/common/i18n";
 
-export const showMapLoadError = () => {
+export const showMapLoadError = (
+  options: { message?: string; showOriginal?: boolean } = {}
+) => {
   if (document.getElementById("fmg-map-load-error")) return;
 
   const alert = document.createElement("section");
@@ -14,22 +16,25 @@ export const showMapLoadError = () => {
     font: "14px/1.5 sans-serif",
   });
   const message = document.createElement("p");
-  message.textContent = t("notice.mapLoadError");
+  message.textContent = options.message ?? t("notice.mapLoadError");
   message.style.margin = "0 0 12px";
 
   const retry = document.createElement("button");
   retry.textContent = t("notice.retry");
   retry.type = "button";
   retry.addEventListener("click", () => window.location.reload());
-  const original = document.createElement("a");
-  const url = new URL(window.location.href);
-  url.searchParams.delete("fmgMapId");
-  original.href = url.href;
-  original.textContent = t("notice.openOriginal");
-  original.style.color = "#a9d4ff";
-  original.style.marginLeft = "16px";
+  alert.append(message, retry);
 
-  alert.append(message, retry, original);
+  if (options.showOriginal !== false) {
+    const original = document.createElement("a");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("fmgMapId");
+    original.href = url.href;
+    original.textContent = t("notice.openOriginal");
+    original.style.color = "#a9d4ff";
+    original.style.marginLeft = "16px";
+    alert.append(original);
+  }
   document.body.append(alert);
 };
 

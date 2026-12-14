@@ -149,6 +149,84 @@ export class PageService {
     };
   }
 
+  /** Centres the map on a location, used by the history tab. */
+  public async focusLocation(locationId: number) {
+    if (this.failed) {
+      throw new Error("Page script failed to initialize");
+    }
+
+    const mapManager = window.mapManager;
+    if (typeof mapManager?.panToLocation !== "function") {
+      return false;
+    }
+
+    mapManager.panToLocation(locationId);
+    this.pulseLocation(locationId);
+    return true;
+  }
+
+  /** Draws a short-lived ring around the marker so the eye can find it. */
+  private pulseLocation(locationId: number) {
+    const location = window.mapData?.locations?.find(
+      (item) => item.id === locationId
+    );
+    const map = window.mapManager?.map;
+
+    if (!location || !map?.getContainer || typeof map.project !== "function") {
+      return;
+    }
+
+    const container = map.getContainer();
+    if (!container) return;
+
+    const ring = document.createElement("div");
+    ring.setAttribute("fmg-pulse", "");
+    ring.style.cssText = [
+      "position:absolute",
+      "left:0",
+      "top:0",
+      "width:44px",
+      "height:44px",
+      "margin:-22px 0 0 -22px",
+      "border:2px solid #7cb342",
+      "border-radius:50%",
+      "pointer-events:none",
+      "z-index:5",
+      "box-shadow:0 0 0 4px rgba(124,179,66,.25)",
+      "animation:fmg-pulse 700ms ease-out 3",
+    ].join(";");
+
+    if (!document.querySelector("style[fmg-pulse-style]")) {
+      const style = document.createElement("style");
+      style.setAttribute("fmg-pulse-style", "");
+      style.textContent =
+        "@keyframes fmg-pulse{0%{opacity:0;transform:scale(.35)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}";
+      (document.head ?? document.documentElement).append(style);
+    }
+
+    const place = () => {
+      const point = map.project([
+        Number(location.longitude),
+        Number(location.latitude),
+      ]) as { x: number; y: number };
+      ring.style.left = `${point.x}px`;
+      ring.style.top = `${point.y}px`;
+    };
+
+    place();
+    container.append(ring);
+
+    const onMove = () => place();
+    map.on?.("move", onMove);
+    map.on?.("zoom", onMove);
+
+    window.setTimeout(() => {
+      map.off?.("move", onMove);
+      map.off?.("zoom", onMove);
+      ring.remove();
+    }, 2200);
+  }
+
   public async ping() {
     return "pong";
   }
