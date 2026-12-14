@@ -12,6 +12,15 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-14
+
+### Added
+
+- **Status tab**: walks the whole data path - extension, background process,
+  page scripts, map, request interceptor, data service, local database, profile
+  and cloud backup - and shows which link is broken. It can copy a report and
+  open a pre-filled issue on GitHub.
+
 ## [4.3.0] - 2026-12-14
 
 ### Added

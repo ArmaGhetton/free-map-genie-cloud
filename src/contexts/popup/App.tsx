@@ -23,6 +23,7 @@ import { Data } from "./store/features/data/Data";
 import { Cloud } from "./store/features/cloud/Cloud";
 import { Settings } from "./store/features/settings/Settings";
 import { History } from "./store/features/history/History";
+import { Status } from "./store/features/status/Status";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -70,6 +71,9 @@ function App() {
             </TabView>
             <TabView name="history" label={t("tabs.history")} icon="reload">
               <History />
+            </TabView>
+            <TabView name="status" label={t("tabs.status")} icon="info">
+              <Status />
             </TabView>
             <TabView name="settings" label={t("tabs.settings")} icon="gear">
               <Settings />

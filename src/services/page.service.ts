@@ -231,6 +231,27 @@ export class PageService {
     return "pong";
   }
 
+  /** Technical state of the page scripts, used by the status tab. */
+  public async getDiagnostics() {
+    const map = window.mapManager?.map;
+    let mapLoaded: boolean | null = null;
+
+    try {
+      if (typeof map?.loaded === "function") mapLoaded = map.loaded();
+    } catch {
+      mapLoaded = null;
+    }
+
+    return {
+      interceptor: Boolean((window as { __fmgInterceptor?: boolean }).__fmgInterceptor),
+      mapDataLocations: window.mapData?.locations?.length ?? 0,
+      mapManager: Boolean(window.mapManager),
+      mapLoaded,
+      gameId: window.game?.id ?? null,
+      mapId: window.mapData?.map?.id ?? null,
+    };
+  }
+
   public async getPageType() {
     return getPageType();
   }

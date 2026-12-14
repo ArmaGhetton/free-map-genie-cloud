@@ -70,3 +70,19 @@
     color: var(--color-muted, #9a9a9a);
   }
 }
+
+  .status-button {
+    align-self: flex-start;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--item);
+    color: var(--color);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--item-hover);
+    }
+  }

@@ -1,0 +1,122 @@
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .toolbar {
+    display: flex;
+    gap: 6px;
+
+    button {
+      flex: 1 1 auto;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--item);
+      color: var(--color);
+      font: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--item-hover);
+      }
+
+      &.primary {
+        border-color: var(--active);
+        color: var(--active);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+    }
+  }
+
+  .summary {
+    display: flex;
+    gap: 12px;
+    font-size: 0.72rem;
+
+    .ok {
+      color: var(--active);
+    }
+
+    .warn {
+      color: #d9a441;
+    }
+
+    .fail {
+      color: #e57373;
+    }
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+    max-height: 330px;
+    overflow-y: auto;
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--border);
+
+      .ok {
+        flex: 0 0 14px;
+        color: var(--active);
+      }
+
+      .warn {
+        flex: 0 0 14px;
+        color: #d9a441;
+      }
+
+      .fail {
+        flex: 0 0 14px;
+        color: #e57373;
+      }
+
+      .info {
+        min-width: 0;
+
+        .label {
+          font-size: 0.78rem;
+        }
+
+        .detail {
+          font-size: 0.68rem;
+          color: var(--color-muted, #9a9a9a);
+          word-break: break-word;
+        }
+      }
+    }
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.68rem;
+    color: var(--color-muted, #9a9a9a);
+  }
+
+  .report {
+    align-self: flex-start;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color);
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--active);
+      color: var(--active);
+    }
+  }
+}

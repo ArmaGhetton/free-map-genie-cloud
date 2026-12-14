@@ -104,6 +104,20 @@ presets, grouped by day. Any entry can be undone, **Undo last action** reverts
 the most recent one, and the log can be cleared. Clicking the icon of a mark
 centres the map on it and highlights the marker for a moment.
 
+### Status
+
+The **Status** tab walks the whole data path and shows which link is broken:
+
+1. extension and background process;
+2. page scripts and the map (game, map, number of markers);
+3. request interceptor (without it marks are not saved);
+4. data service, local database and profile;
+5. cloud backup.
+
+When a step fails, the ones after it say "not checked", so the first broken
+link is obvious. The tab can copy a report and start a pre-filled issue on
+GitHub.
+
 ## Local data and backup
 
 Your marks, tracked categories, notes and presets are stored locally in the

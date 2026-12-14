@@ -301,6 +301,22 @@ class BackendService {
     }
   }
 
+  public async ping(): Promise<string> {
+    return "pong";
+  }
+
+  /** Row counts of the local database, used by the status tab. */
+  public async getDataStats() {
+    const [locations, notes, presets, categoryFilters] = await Promise.all([
+      this.database.locations.table.count(),
+      this.database.notes.table.count(),
+      this.database.presets.table.count(),
+      this.database.categoryFilters.table.count(),
+    ]);
+
+    return { locations, notes, presets, categoryFilters };
+  }
+
   public async getHistory(limit = 100) {
     const active = await this.database.profiles.getActive();
     if (!active) return this.database.history.listAll(limit);

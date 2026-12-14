@@ -95,12 +95,14 @@ export class Client {
     if (!this.isLoggedIn) throw new Error("Client is not logged in");
     const axios = await waitForProperty(window, "axios");
     this.interceptor = new AxiosInterceptor(axios!);
+    (window as { __fmgInterceptor?: boolean }).__fmgInterceptor = true;
     this.registerHandlers();
   }
 
   public uninstallInterceptor() {
     this.interceptor?.uninstall();
     this.interceptor = undefined;
+    (window as { __fmgInterceptor?: boolean }).__fmgInterceptor = false;
   }
 
   public async getData() {

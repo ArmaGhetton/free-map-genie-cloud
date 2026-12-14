@@ -61,6 +61,7 @@ export const Settings = ({}: Settings.Props) => {
             : t("settings.autoCloudSaveLocked")}
         </p>
       </section>
+
     </div>
   );
 };

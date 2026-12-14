@@ -15,6 +15,10 @@ class BackgroundService {
     return tabs[0] ?? undefined;
   }
 
+  public async ping(): Promise<string> {
+    return "pong";
+  }
+
   public async reloadActiveTab(): Promise<void> {
     const tab = await this.getActiveTab();
     if (tab?.id !== undefined) {
