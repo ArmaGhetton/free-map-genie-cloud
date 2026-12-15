@@ -55,13 +55,13 @@ jobs:
             дополнение». Подписанный `.xpi` появляется здесь, если в
             репозитории настроены ключи Mozilla.
 
-            **Что нового** — в [CHANGELOG.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.ru.md).
+            **Что нового** — в [CHANGELOG.ru.md](https://github.com/ArmaGhetton/mapgenie-atlas/blob/main/CHANGELOG.ru.md).
 
             **Где хранятся данные.** По умолчанию только в браузере. Копию можно
             скачать файлом на диск (вкладка «Данные») или включить облако в
             своём Google Диске (вкладка «Облако»): вставьте Client ID своего
             проекта Google Cloud, чужих хранилищ в сборке нет. Подробности —
-            в [README.ru.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.ru.md).
+            в [README.ru.md](https://github.com/ArmaGhetton/mapgenie-atlas/blob/main/README.ru.md).
 
             ## English
 
@@ -72,10 +72,10 @@ jobs:
             A signed `.xpi` shows up here when Mozilla AMO credentials are
             configured.
 
-            **What changed** — see [CHANGELOG.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/CHANGELOG.md).
+            **What changed** — see [CHANGELOG.md](https://github.com/ArmaGhetton/mapgenie-atlas/blob/main/CHANGELOG.md).
 
             **Where data lives.** Local by default. You can download a backup
             file (Data tab) or turn on cloud backup in your own Google Drive
             (Cloud tab): paste the Client ID of your Google Cloud project, there
             is no shared storage in the build. See
-            [README.md](https://github.com/ArmaGhetton/free-map-genie-cloud/blob/main/README.md).
+            [README.md](https://github.com/ArmaGhetton/mapgenie-atlas/blob/main/README.md).

@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-[![CI](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml)
+[![CI](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml)
 
 Браузерное расширение, которое бесплатно открывает PRO-функции MapGenie, плюс
 необязательный бэкап в Firebase, чтобы отметки пережили очистку браузера и

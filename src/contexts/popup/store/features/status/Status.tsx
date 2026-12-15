@@ -5,7 +5,7 @@ import { buildReport, runChecks, type CheckResult } from "./checks";
 import style from "./Status.module.scss";
 
 const ISSUES_URL =
-  "https://github.com/ArmaGhetton/free-map-genie-cloud/issues/new";
+  "https://github.com/ArmaGhetton/mapgenie-atlas/issues/new";
 
 export const Status = ({}: Status.Props) => {
   const services = useServices();

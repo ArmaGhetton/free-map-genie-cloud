@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-[![CI](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/free-map-genie-cloud/actions/workflows/ci.yml)
+[![CI](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml)
 
 Browser extension that unlocks MapGenie Pro features for free, with an optional
 Firebase cloud backup so your marked locations survive a browser reset and

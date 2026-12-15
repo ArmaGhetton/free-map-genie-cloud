@@ -375,16 +375,16 @@
 - Попап распознаёт аккаунт, под которым вы вошли, вместо надписи
   «User not logged in».
 
-[Не выпущено]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.2.0...HEAD
-[4.2.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.1...v4.2.0
-[4.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.1.0...v4.1.1
-[4.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.1...v4.1.0
-[4.0.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v4.0.0...v4.0.1
-[4.0.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.1...v4.0.0
-[3.1.1]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.1.0...v3.1.1
-[3.1.0]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.26...v3.1.0
-[3.0.26]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.25...v3.0.26
-[3.0.25]: https://github.com/ArmaGhetton/free-map-genie-cloud/compare/v3.0.24...v3.0.25
+[Не выпущено]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.1.1...v4.2.0
+[4.1.1]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.1.0...v4.1.1
+[4.1.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.0.1...v4.1.0
+[4.0.1]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.0.0...v4.0.1
+[4.0.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v3.1.1...v4.0.0
+[3.1.1]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v3.1.0...v3.1.1
+[3.1.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v3.0.26...v3.1.0
+[3.0.26]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v3.0.25...v3.0.26
+[3.0.25]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v3.0.24...v3.0.25
 [3.0.24]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.24-cloud
 [3.0.23]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.23-cloud
 [3.0.22]: https://github.com/Vata74/free-map-genie-cloud/releases/tag/v3.0.22-cloud

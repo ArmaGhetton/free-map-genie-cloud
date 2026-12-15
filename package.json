@@ -4,7 +4,7 @@
   "private": true,
   "version": "4.4.0",
   "author": "ArmaGhetton",
-  "homepage": "https://github.com/ArmaGhetton/free-map-genie-cloud",
+  "homepage": "https://github.com/ArmaGhetton/mapgenie-atlas",
   "type": "module",
   "scripts": {
     "dev": "wxt",
