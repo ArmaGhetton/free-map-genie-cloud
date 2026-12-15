@@ -180,19 +180,35 @@
       flex: 1 1 auto;
       min-width: 0;
       display: flex;
-      align-items: baseline;
-      gap: 6px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1px;
 
-      .entry-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+      .statusRow {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .entryStatus {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--color);
+      }
+
+      .entryFilter,
+      .entryTitle {
+        font-size: 0.68rem;
+        color: var(--color-muted, #9a9a9a);
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
       }
 
       .time {
         flex: 0 0 auto;
-        margin-left: auto;
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         color: var(--color-muted, #9a9a9a);
         font-variant-numeric: tabular-nums;
       }
@@ -201,10 +217,13 @@
     .undo {
       width: auto;
       flex: 0 0 auto;
-      padding: 0 6px;
+      padding: 6px 12px;
+      min-width: 78px;
       border-radius: 4px;
-      font-size: 0.62rem;
-      line-height: 1.5;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      text-align: center;
+      font-weight: 600;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--color-muted, #9a9a9a);

@@ -1,44 +1,89 @@
+/* Warm terminal tabs: icon + plain-language label, no hidden commands. */
 .tab {
-  color: var(--color);
-  background-color: var(--item);
-  border: 1px solid var(--item);
-  border-radius: 5px;
-  padding: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--color-light);
+  background: transparent;
+  font-family: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 100ms linear, background-color 100ms linear;
 
-  &.active {
-    color: var(--active);
+  .icon {
+    font-size: 0.8rem;
+  }
+
+  .label {
+    line-height: 1;
   }
 
   &:hover {
+    color: var(--color);
+    background: var(--item);
+  }
+
+  &.active {
+    color: var(--term-bg);
+    background: var(--active);
     border-color: var(--active);
+    font-weight: 700;
   }
 }
 
 .tabs-container {
-  display: grid;
-  grid-template-rows: 3rem auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: hidden;
 }
 
 .tab-bar {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  gap: 5px;
-  margin: 0 0.5rem;
-  border-bottom: 1px solid var(--border);
+  gap: 3px;
+  margin: 0 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
 }
 
 .tab-views {
   display: grid;
+  /* The implicit column used to grow to the widest tab content, which made
+     the whole panel scroll sideways. Pin it to the available width. */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
   overflow-y: auto;
-  max-height: 100%;
-  margin: 0.5rem;
+  min-height: 0;
+  padding: 10px 10px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
 }
 
 .tab-view-container {
   opacity: 0;
   pointer-events: none;
+  min-width: 0;
 
   grid-column: 1;
   grid-row: 1;

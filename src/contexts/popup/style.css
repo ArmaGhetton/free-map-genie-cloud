@@ -1,5 +1,6 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Avenir, Helvetica,
+    Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   font-size: 16px;
@@ -16,7 +17,6 @@
 
   width: 400px;
   max-width: 400px;
-  /* width: 400px; */
 }
 
 :root[data-iframe="true"] {
@@ -31,4 +31,22 @@
 body {
   background-color: var(--background);
   color: var(--color);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--item-hover);
+  border-radius: 3px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--active) 30%, transparent);
 }

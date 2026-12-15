@@ -35,7 +35,9 @@ export const History = ({}: History.Props) => {
     dispatch(fetchHistoryAsync());
   }, []);
 
-  const describe = (entry: (typeof entries)[number]) => {
+  const describe = (
+    entry: (typeof entries)[number]
+  ): { status: string; filter?: string; title?: string } => {
     const payload = entry.payload as {
       title?: unknown;
       category?: unknown;
@@ -56,29 +58,44 @@ export const History = ({}: History.Props) => {
         : "";
 
     switch (entry.action) {
-      case "location.set": {
-        const values = {
-          category: category || "—",
-          name: name || `#${payload.locationId ?? "?"}`,
+      case "location.set":
+        return {
+          status: payload.found
+            ? t("history.statusMarked")
+            : t("history.statusUnmarked"),
+          filter: t("history.filterLine", { category: category || "—" }),
+          title: t("history.markerName", {
+            name: name || `#${payload.locationId ?? "?"}`,
+          }),
         };
-        return payload.found
-          ? t("history.marked", values)
-          : t("history.unmarked", values);
-      }
       case "note.add":
-        return t("history.noteAdded", { name });
+        return {
+          status: t("history.statusNoteAdded"),
+          title: name ? t("history.noteName", { name }) : "",
+        };
       case "note.update":
-        return t("history.noteUpdated");
+        return { status: t("history.statusNoteUpdated"), title: "" };
       case "note.delete":
-        return t("history.noteDeleted", { name: payload.note?.title ?? "" });
+        return {
+          status: t("history.statusNoteDeleted"),
+          title: payload.note?.title
+            ? t("history.noteName", { name: payload.note.title })
+            : "",
+        };
       case "preset.add":
-        return t("history.presetAdded", { name });
+        return {
+          status: t("history.statusPresetAdded"),
+          title: name ? t("history.presetName", { name }) : "",
+        };
       case "preset.delete":
-        return t("history.presetDeleted", {
-          name: payload.preset?.title ?? "",
-        });
+        return {
+          status: t("history.statusPresetDeleted"),
+          title: payload.preset?.title
+            ? t("history.presetName", { name: payload.preset.title })
+            : "",
+        };
       default:
-        return entry.action;
+        return { status: entry.action, filter: "", title: "" };
     }
   };
 
@@ -235,13 +252,27 @@ export const History = ({}: History.Props) => {
                     </button>
 
                     <div className={style.info}>
-                      <div className={style.entryTitle}>{describe(entry)}</div>
-                      <div className={style.time}>
-                        {new Date(entry.at).toLocaleTimeString(locale, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                      <div className={style.statusRow}>
+                        <span className={style.entryStatus}>
+                          {describe(entry).status}
+                        </span>
+                        <span className={style.time}>
+                          {new Date(entry.at).toLocaleTimeString(locale, {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
                       </div>
+                      {describe(entry).filter ? (
+                        <div className={style.entryFilter}>
+                          {describe(entry).filter}
+                        </div>
+                      ) : null}
+                      {describe(entry).title ? (
+                        <div className={style.entryTitle}>
+                          {describe(entry).title}
+                        </div>
+                      ) : null}
                     </div>
 
                     {entry.undone ? (

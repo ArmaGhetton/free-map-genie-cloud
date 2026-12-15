@@ -1,5 +1,8 @@
 .loading {
   display: grid;
+  /* An implicit grid column grows to the content's min-content width, so a
+     long history row pushed the whole tab wider than the popup. */
+  grid-template-columns: minmax(0, 1fr);
   z-index: +1;
   height: 100%;
   width: 100%;
@@ -8,6 +11,7 @@
   .spinner-container {
     grid-column: 1;
     grid-row: 1;
+    min-width: 0;
   }
 
   .loading-content {

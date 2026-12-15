@@ -12,6 +12,29 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-15
+
+### Added
+
+- **Maps tab** (formerly Bookmarks): saved maps are grouped by game in a card
+  index with large previews, a delete button and one-click "Add current map".
+- **History** rows now read in three lines: status, filter and marker name,
+  with a larger Undo button.
+
+### Changed
+
+- **A new look**: a warm amber terminal theme with a dark background,
+  monospaced headings and dashed dividers. Tabs are equal width, centred and
+  titled in capitals.
+- The popup no longer scrolls sideways, and long history entries wrap instead
+  of stretching the row.
+
+### Fixed
+
+- False "Could not update connection status" errors no longer pop up when the
+  popup is opened outside a map or before the page is ready — the footer simply
+  shows "disconnected".
+
 ## [4.4.0] - 2026-12-14
 
 ### Added
@@ -369,7 +392,10 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.4.0...v4.5.0
+[4.4.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.3.0...v4.4.0
+[4.3.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.0.1...v4.1.0

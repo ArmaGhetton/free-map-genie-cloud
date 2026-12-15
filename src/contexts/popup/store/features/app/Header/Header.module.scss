@@ -4,11 +4,16 @@
   grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
 
-  margin: 0 0.5rem;
+  margin: 0;
   -webkit-user-select: none;
   user-select: none;
-  padding: 5px;
+  padding: 9px 12px;
 
+  background: linear-gradient(
+    180deg,
+    rgba(255, 176, 0, 0.06),
+    transparent
+  );
   border-bottom: 1px solid var(--border);
 
   .right,
@@ -16,6 +21,7 @@
   .center {
     display: flex;
     gap: 5px;
+    align-items: center;
   }
 
   .right {
@@ -32,9 +38,10 @@
 
   .btn {
     cursor: pointer;
+    color: var(--color-light);
 
     &:hover {
-      color: var(--active);
+      color: var(--color);
     }
   }
 
@@ -44,46 +51,37 @@
     cursor: pointer;
 
     &.on {
-      color: var(--green);
-      filter: drop-shadow(0 0 5px var(--green));
-    }
-  }
-
-  .lang {
-    cursor: pointer;
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    color: var(--color);
-    font: inherit;
-    font-size: 0.7rem;
-    line-height: 1;
-    padding: 2px 4px;
-
-    &:hover {
-      color: var(--active);
-      border-color: var(--active);
+      color: var(--term-accent);
+      filter: drop-shadow(0 0 6px var(--term-accent));
     }
   }
 
   .title {
-    font-size: 1.2rem;
+    font-family: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     margin: 0;
     text-align: center;
+    white-space: nowrap;
 
     .bold {
-      font-weight: bolder;
+      font-weight: 700;
     }
 
     .light {
-      font-weight: lighter;
+      font-weight: 300;
+      color: var(--color-light);
     }
 
     .pro {
       color: var(--active);
-      font-size: 0.6em;
-      padding-left: 3px;
+      font-size: 0.62em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding-left: 4px;
+      vertical-align: super;
     }
   }
 }

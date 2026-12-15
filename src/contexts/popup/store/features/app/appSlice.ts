@@ -103,10 +103,12 @@ export const updateConnectedStatusAsync = createAppAsyncThunk(
   async (_, { extra: { services } }) => {
     try {
       await services.page.ping();
+      return true;
     } catch (e) {
-      toastr.error(t("toast.error"), t("toast.connectedUpdate"));
-      logger.error("Failed to update connected status", e);
-      throw e;
+      // The popup can be opened outside MapGenie, or the page script may not
+      // be ready yet. That is a normal "disconnected" state, not an error.
+      logger.debug("Page is not connected", e);
+      return false;
     }
   }
 );
@@ -154,7 +156,7 @@ export const appSlice = createSlice({
         state.connected = false;
       })
       .addCase(updateConnectedStatusAsync.fulfilled, (state, action) => {
-        state.connected = true;
+        state.connected = Boolean(action.payload);
       })
       .addCase(injectIconFontAsync.fulfilled, (state) => {
         state.loading = false;

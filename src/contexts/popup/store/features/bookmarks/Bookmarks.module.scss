@@ -1,159 +1,184 @@
-.bookmark-container {
-  display: grid;
+.maps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   height: 100%;
-  width: 100%;
+  min-height: 0;
 
-  background-color: var(--item);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
 
-  grid-template-columns: 5fr 4fr;
-  grid-template-rows: 5fr 4fr;
-  align-items: center;
-  justify-items: center;
+  .title {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
 
-  box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.192);
+  .count {
+    font-size: 0.68rem;
+    color: var(--color-muted, #8a5a1a);
+  }
 
-  padding: 0;
-  overflow: hidden;
+  .list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
 
-  &:has(.bookmark-add-icon) {
+  .drawer {
+    border: 1px solid var(--border);
+    background: rgba(255, 176, 0, 0.03);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    background: var(--active);
+    color: var(--term-bg);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+
+    .pin {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--term-bg);
+      flex: 0 0 auto;
+    }
+
+    .game {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drawerCount {
+      flex: 0 0 auto;
+      font-weight: 400;
+      font-size: 0.58rem;
+      opacity: 0.8;
+    }
+  }
+
+  .doc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-top: 1px solid rgba(255, 176, 0, 0.12);
+    font-size: 0.72rem;
+    cursor: pointer;
+    min-width: 0;
+
     &:hover {
+      background: rgba(255, 176, 0, 0.08);
+    }
+
+    .docIcon {
+      width: 64px;
+      height: 48px;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: block;
+      background: rgba(255, 176, 0, 0.06);
+    }
+
+    .docImage {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .docName {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--color);
+    }
+
+    .docRemove {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--color-light);
+      font: inherit;
+      font-size: 0.62rem;
       cursor: pointer;
-      border-color: var(--active);
+      opacity: 0.6;
+
+      &:hover {
+        color: var(--red);
+        opacity: 1;
+      }
     }
-  }
-}
 
-.draggable-bookmark {
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-
-  &.dragging {
-    opacity: 0.5;
-
-    .bookmark-container {
-      border-color: var(--active);
+    .docGo {
+      flex: 0 0 auto;
+      color: var(--active);
     }
   }
 
-  &:not(.dragging) {
-    .bookmark-container:hover {
-      border-color: var(--active);
-      cursor: pointer;
+  .dragging {
+    opacity: 0.45;
+  }
+
+  .add {
+    flex: 0 0 auto;
+    padding: 7px 9px;
+    border: 1px dashed var(--color-light);
+    background: rgba(255, 176, 0, 0.05);
+    color: var(--active);
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 176, 0, 0.12);
     }
+  }
+
+  .empty {
+    padding: 22px 10px;
+    border: 1px dashed var(--border);
+    text-align: center;
+    color: var(--color-light);
+    font-size: 0.7rem;
+    line-height: 1.6;
   }
 }
 
-.bookmark-preview,
-.bookmark-icon {
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-.bookmark-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  grid-column: 1 / span 2;
-  grid-row: 1 / span 2;
-}
-
-.bookmark-icon {
-  width: 100%;
-  height: 100%;
-  border-radius: 4px;
-  object-fit: cover;
-  grid-column: 2;
-  grid-row: 2;
-  align-self: end;
-  pointer-events: none;
-}
-
-.bookmark-add-icon {
-  user-select: none;
+.overlayDoc {
+  padding: 6px 10px;
+  border: 1px solid var(--active);
+  background: var(--background);
   color: var(--color);
-  object-fit: cover;
-  grid-column: 1 / span 2;
-  grid-row: 1 / span 2;
-  font-size: 2rem;
-  transform: translateY(-2px);
+  font-size: 0.72rem;
 }
 
-.bookmarks {
-  display: block;
-
-  --size: 68px;
-  --row-count: 4;
-  --gap: 5px;
-}
-
-.bookmarks-link {
-  color: var(--color);
-  background-color: var(--background-darker);
-  border: 1px solid var(--border);
-
-  border-radius: 6px;
-
-  text-align: left;
-  font-size: 0.8rem;
-
-  margin: 0.5rem;
-  margin-bottom: 0;
-  padding: 0.2rem;
-
-  min-height: calc(1rem + 4px);
-
-  box-sizing: content-box;
-
-  overflow-x: hidden;
-}
-
-.bookmarks-scrollbox {
-  display: block;
-  height: calc(
-    var(--row-count) * (var(--size) + var(--gap)) - var(--gap) + 2px
-  );
-  padding-bottom: 2px;
-
-  scroll-behavior: auto;
-
-  margin-left: 0.5rem;
-  overflow-x: hidden;
-  overflow-y: scroll;
-}
-
-.bookmarks-content {
-  width: calc(100% - var(--content-margin) * 2);
-  display: grid;
-  grid-template-columns: repeat(2, var(--size));
-  grid-auto-rows: var(--size);
-
-  margin-right: 0.5rem;
-
-  gap: var(--gap);
-}
-
-@media screen and (min-width: 250px) {
-  .bookmarks-content {
-    grid-template-columns: repeat(3, var(--size));
-  }
-}
-
-@media screen and (min-width: 320px) {
-  .bookmarks-content {
-    grid-template-columns: repeat(4, var(--size));
-  }
-}
-
-@media screen and (min-width: 400px) {
-  .bookmarks-content {
-    grid-template-columns: repeat(5, var(--size));
-  }
-}
-
-.bookmark-trash-container {
+.bookmarkTrashContainer {
   position: absolute;
   top: 0;
   left: 0;
@@ -163,7 +188,7 @@
   padding: 1.2rem;
   pointer-events: none;
 
-  .bookmark-trash {
+  .bookmarkTrash {
     transform: translateY(-4.5rem);
     pointer-events: none;
 
