@@ -8,12 +8,12 @@ Browser extension that unlocks MapGenie Pro features for free, with an optional
 Firebase cloud backup so your marked locations survive a browser reset and
 follow you across devices.
 
-This repository is an actively maintained fork of
-[Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud),
-which itself is a fork of
-[NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie), based on the
-original [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)
-by MrFusiion. See [Credits](#credits).
+This repository is a fork of the original
+[V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)
+by MrFusiion, with our own fixes and features on top. Thanks also to the
+community forks [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud)
+and [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie), whose work
+helped this one. See [Credits](#credits).
 
 ## Why this fork exists
 
@@ -44,7 +44,7 @@ This fork fixes that class of failure and keeps the checks honest:
 - **The data manager edits the live config**: untick a game and apply, without
   exporting or importing anything.
 - **The interface is bilingual**, English and Russian, with a switcher in the
-  popup.
+  popup, and has its own look instead of copying the site's panels.
 - **Mass marking**: a middle click on a category filter marks or unmarks every
   location in it at once.
 - **History with undo**: every change is logged, and the last action can be
@@ -249,16 +249,17 @@ Without those variables the sign-in suites skip themselves.
 
 ## Staying in sync with upstream
 
-The site changes. Keep an eye on the two upstreams:
+The site changes. Keep an eye on the original project and the community forks:
 
 ```powershell
-git fetch nr2bj   # https://github.com/NR2BJ/free-map-genie
+git fetch root     # https://github.com/V1P3R-FMG/free-map-genie (original, branch v3)
+git fetch nr2bj    # https://github.com/NR2BJ/free-map-genie
 git fetch upstream # https://github.com/Vata74/free-map-genie-cloud
-git log --oneline nr2bj/main -10
+git log --oneline root/v3 -10
 ```
 
-Compatibility fixes (MapGenie API changes, Pro marker recovery) usually land in
-`NR2BJ/free-map-genie` first. Cherry-pick them rather than merging:
+Compatibility fixes (MapGenie API changes, Pro marker recovery) may land in
+one of these forks first. Cherry-pick them rather than merging:
 
 ```powershell
 git cherry-pick <sha>
@@ -295,6 +296,6 @@ Mozilla AMO credentials.
 
 - Original project: [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie),
   created by MrFusiion.
-- Maintained compatibility fork: [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie).
-- Cloud backup fork this one is based on: [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud).
+- Community forks: [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie) and
+  [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud).
 - Chrome compatibility patch reference: [HicH987/free-map-genie](https://github.com/HicH987/free-map-genie).

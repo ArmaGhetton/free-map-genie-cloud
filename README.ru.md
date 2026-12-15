@@ -8,10 +8,11 @@
 необязательный бэкап в Firebase, чтобы отметки пережили очистку браузера и
 переехали на другое устройство.
 
-Это поддерживаемый форк [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud),
-который в свою очередь является форком [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie)
-и восходит к оригинальному [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)
-авторства MrFusiion. См. [Благодарности](#благодарности).
+Это форк оригинального [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)
+авторства MrFusiion с нашими исправлениями и доработками. Спасибо также
+сообществу: [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud)
+и [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie) — их работа
+помогла этому форку. См. [Благодарности](#благодарности).
 
 ## Зачем нужен этот форк
 
@@ -41,7 +42,8 @@ MapGenie вместо локального хранилища. Видимый р
   на диске. Ни Firebase, ни общего хранилища.
 - **Менеджер данных правит живой конфиг**: снял галочку с игры и применил — без
   экспорта и импорта файлов.
-- **Интерфейс двуязычный**, русский и английский, с переключателем в попапе.
+- **Интерфейс двуязычный**, русский и английский, с переключателем в попапе,
+  и со своим видом, а не копией панелей сайта.
 - **Массовая отметка**: клик колесиком по фильтру категории сразу отмечает или
   снимает все локации в нём.
 - **История с откатом**: каждое изменение записывается, последнее действие можно
@@ -248,16 +250,17 @@ MG_PASSWORD=...
 
 ## Синхронизация с апстримом
 
-Сайт меняется. Следите за двумя апстримами:
+Сайт меняется. Следите за оригинальным проектом и форками сообщества:
 
 ```powershell
+git fetch root     # https://github.com/V1P3R-FMG/free-map-genie (оригинал, ветка v3)
 git fetch nr2bj    # https://github.com/NR2BJ/free-map-genie
 git fetch upstream # https://github.com/Vata74/free-map-genie-cloud
-git log --oneline nr2bj/main -10
+git log --oneline root/v3 -10
 ```
 
-Исправления совместимости (изменения API MapGenie, восстановление PRO-маркеров)
-обычно появляются сначала в `NR2BJ/free-map-genie`. Их лучше черри-пикать, а не
+Исправления совместимости (изменения API MapGenie, восстановление меток Pro)
+могут появиться сначала в одном из этих форков. Их лучше черри-пикать, а не
 мержить:
 
 ```powershell
@@ -295,6 +298,6 @@ Mozilla AMO.
 
 - Оригинальный проект: [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie),
   автор MrFusiion.
-- Поддерживаемый форк совместимости: [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie).
-- Форк с облачным бэкапом, на котором основан этот: [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud).
+- Форки сообщества: [NR2BJ/free-map-genie](https://github.com/NR2BJ/free-map-genie) и
+  [Vata74/free-map-genie-cloud](https://github.com/Vata74/free-map-genie-cloud).
 - Ссылка на патч совместимости для Chrome: [HicH987/free-map-genie](https://github.com/HicH987/free-map-genie).
