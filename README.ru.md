@@ -1,12 +1,13 @@
-# Free Map Genie Cloud (поддерживаемый форк)
+# MapGenie Atlas
 
 [English](README.md) · **Русский**
 
 [![CI](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml)
 
-Браузерное расширение, которое бесплатно открывает PRO-функции MapGenie, плюс
-необязательный бэкап в Firebase, чтобы отметки пережили очистку браузера и
-переехали на другое устройство.
+Браузерное расширение, которое бесплатно открывает PRO-функции MapGenie:
+закладки карт, массовая отметка, история действий с откатом, диагностика и
+необязательный бэкап в файл или ваш Google Диск, чтобы отметки пережили сброс
+браузера и переходили между устройствами.
 
 Это форк оригинального [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)
 авторства MrFusiion с нашими исправлениями и доработками. Спасибо также

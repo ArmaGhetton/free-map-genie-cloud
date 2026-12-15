@@ -1,12 +1,13 @@
-# Free Map Genie Cloud (maintained fork)
+# MapGenie Atlas
 
 **English** · [Русский](README.ru.md)
 
 [![CI](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmaGhetton/mapgenie-atlas/actions/workflows/ci.yml)
 
-Browser extension that unlocks MapGenie Pro features for free, with an optional
-Firebase cloud backup so your marked locations survive a browser reset and
-follow you across devices.
+Browser extension that unlocks MapGenie Pro features for free: bookmarks for your
+maps, mass marking, action history with undo, diagnostics, and an optional
+backup to a file or your own Google Drive, so your marked locations survive a
+browser reset and follow you across devices.
 
 This repository is a fork of the original
 [V1P3R-FMG/free-map-genie](https://github.com/V1P3R-FMG/free-map-genie)

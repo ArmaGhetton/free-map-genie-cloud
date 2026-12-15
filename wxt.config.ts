@@ -72,7 +72,7 @@ export default defineConfig({
     // Chrome caps the manifest description at 132 characters, so this is the
     // short Russian wording; the long version lives in the READMEs.
     description:
-      "PRO-функции MapGenie бесплатно: карты, маркеры и ваши отметки. Необязательный облачный бэкап.",
+      "MapGenie Atlas: PRO-функции карт бесплатно — закладки, массовая отметка, история и бэкап.",
     // Pins the extension ID across rebuilds (chrome computes the ID from
     // this public key). Needed so the "Chrome App" OAuth client used by
     // chrome.identity.getAuthToken (Google sign-in) keeps matching this
