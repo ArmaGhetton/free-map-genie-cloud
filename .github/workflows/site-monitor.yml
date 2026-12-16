@@ -1,0 +1,77 @@
+name: Site monitor
+
+# Watches mapgenie.io for changes that concern the extension:
+#  - sitemap.xml: new and updated maps/pages;
+#  - the map page's JS bundles: a new hash means the site deployed code;
+#  - hints from the map bundle: new onChange* handlers, settings switches and
+#    localStorage keys.
+#
+# On changes the state file is committed and a report is posted into the
+# pinned "site-monitor" issue (or a new one is created). No secrets required.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: site-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable yarn
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      # Headed under Xvfb: plain headless Chromium gets a Fastly challenge
+      # from mapgenie.io instead of the real page (same as the CI e2e).
+      - name: Run site monitor
+        id: monitor
+        run: xvfb-run -a node tools/site-monitor.mjs
+
+      - name: Summary
+        if: always() && hashFiles('site-monitor-report.md') != ''
+        run: cat site-monitor-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the new state
+        if: steps.monitor.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/site-monitor-state.json
+          git diff --cached --quiet || git commit -m "chore: update site monitor state"
+          git pull --rebase
+          git push
+
+      - name: Report changes in an issue
+        if: steps.monitor.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --state open --label site-monitor --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file site-monitor-report.md
+          else
+            gh issue create --title "Мониторинг сайта: найдены изменения" --body-file site-monitor-report.md --label site-monitor
+          fi
