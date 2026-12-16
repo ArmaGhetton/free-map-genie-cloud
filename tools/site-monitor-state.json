@@ -1,5 +1,6 @@
 {
- "updatedAt": "2026-12-16T05:14:10.342Z",
+ "version": 2,
+ "updatedAt": "2026-12-16T06:00:00.082Z",
  "sitemap": {
   "https://mapgenie.io/sunset-overdrive": "2026-12-15T13:58:45+00:00",
   "https://mapgenie.io/sunset-overdrive/maps/sunset-city": "2026-12-15T14:00:42+00:00",
@@ -2577,9 +2578,26 @@
   "https://mapgenie.io/skyrim/maps/solstheim": "2026-11-17T10:12:13+00:00",
   "https://mapgenie.io/skyrim/checklists/side-quests": "2023-11-14T16:20:18+00:00"
  },
+ "pages": {
+  "home": [
+   "https://cdn.mapgenie.io/js/vendor/list-2.3.1-modified.min.js",
+   "https://cdn.mapgenie.io/js/vendor/toastr-2.1.3-modified.min.js"
+  ],
+  "game": [],
+  "map": [
+   "https://cdn.mapgenie.io/js/map.f94ca3ea.js",
+   "https://cdn.mapgenie.io/js/maplibre.50a835f0.js",
+   "https://cdn.mapgenie.io/js/vendor/toastr-2.1.3-modified.min.js"
+  ],
+  "faqs": [],
+  "membership": [
+   "https://cdn.mapgenie.io/js/vendor/toastr-2.1.3-modified.min.js"
+  ]
+ },
  "scripts": [
   "https://cdn.mapgenie.io/js/map.f94ca3ea.js",
   "https://cdn.mapgenie.io/js/maplibre.50a835f0.js",
+  "https://cdn.mapgenie.io/js/vendor/list-2.3.1-modified.min.js",
   "https://cdn.mapgenie.io/js/vendor/toastr-2.1.3-modified.min.js"
  ],
  "hints": {

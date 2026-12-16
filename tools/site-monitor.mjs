@@ -1,24 +1,39 @@
 /**
- * Site monitor: watches mapgenie.io for changes that matter to the extension.
+ * Site monitor: watches mapgenie.io as a whole for changes that matter to the
+ * extension.
  *
  * What it records:
- *  - sitemap.xml: URL list with <lastmod> (new maps/pages, changed pages);
- *  - the JS bundles of a map page (map.<hash>.js, maplibre.<hash>.js, ...):
- *    a new hash means the site deployed new code;
- *  - hints from the map bundle: onChange* handlers, settings switches and
+ *  - sitemap.xml: every URL with <lastmod> (new games/maps/pages, changed
+ *    pages);
+ *  - the site's own JS bundles referenced by key pages (home, a game page, a
+ *    map page, FAQ, membership). Bundles on cdn.mapgenie.io / mapgenie.io
+ *    only — ads and analytics are ignored. A new hash in a bundle name means
+ *    the site deployed new code;
+ *  - hints from those bundles: onChange* handlers, settings switches and
  *    localStorage keys ("mg:..."). New ones usually mean new site features.
  *
  * The state lives in tools/site-monitor-state.json. On changes the script
  * writes site-monitor-report.md and emits `changed=true` for the workflow.
- * The first run (no state yet) only records the baseline.
+ * The first run (or an old state format) only records the baseline.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const STATE_FILE = "tools/site-monitor-state.json";
 const REPORT_FILE = "site-monitor-report.md";
-const MAP_PAGE = "https://mapgenie.io/days-gone/maps/oregon";
 const SITEMAP_URL = "https://mapgenie.io/sitemap.xml";
+const STATE_VERSION = 2;
+
+const PAGES = [
+  ["home", "https://mapgenie.io/"],
+  ["game", "https://mapgenie.io/days-gone"],
+  ["map", "https://mapgenie.io/days-gone/maps/oregon"],
+  ["faqs", "https://mapgenie.io/faqs"],
+  ["membership", "https://mapgenie.io/membership"],
+];
+
+const OWN_HOSTS = new Set(["mapgenie.io", "www.mapgenie.io", "cdn.mapgenie.io"]);
+const PAGE_WAIT = 6000;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -34,6 +49,23 @@ const parseSitemap = (xml) => {
     urls[loc] = lastmod;
   }
   return urls;
+};
+
+const extractScripts = (html) => {
+  const urls = new Set();
+  for (const match of html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)) {
+    const raw = match[1];
+    let parsed;
+    try {
+      parsed = new URL(raw, "https://mapgenie.io/");
+    } catch {
+      continue;
+    }
+    if (!OWN_HOSTS.has(parsed.hostname)) continue;
+    if (!parsed.pathname.endsWith(".js")) continue;
+    urls.add(`${parsed.origin}${parsed.pathname}`);
+  }
+  return [...urls].sort();
 };
 
 const extractHints = (js) => {
@@ -82,9 +114,30 @@ const collect = async () => {
     });
     const page = await context.newPage();
 
-    // A real map page visit: gets past the CDN challenge and gives us the
-    // HTML with the current bundle URLs.
-    await page.goto(MAP_PAGE, {
+    // The CDN challenge only lets the page's own fetch through (plus cookies
+    // from a real visit), so pages, the sitemap and the bundles are all read
+    // from inside the browser.
+    const pageFetch = (url) =>
+      page.evaluate(async (target) => {
+        try {
+          const response = await fetch(target);
+          return response.ok ? await response.text() : "";
+        } catch {
+          return "";
+        }
+      }, url);
+
+    const fetchWithRetry = async (url, attempts = 3) => {
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        const text = await pageFetch(url);
+        if (text) return text;
+        await sleep(4000);
+      }
+      return "";
+    };
+
+    // Visit the map once: it gets past the challenge and warms the session.
+    await page.goto(PAGES[2][1], {
       waitUntil: "domcontentloaded",
       timeout: 90000,
     });
@@ -95,31 +148,19 @@ const collect = async () => {
       .catch(() => {});
     await sleep(8000);
 
-    // The CDN challenge only lets the page's own fetch through, so both the
-    // sitemap and the map HTML are read from inside the page.
-    const html = await page.evaluate(async (url) => {
-      try {
-        return await (await fetch(url)).text();
-      } catch {
-        return "";
-      }
-    }, MAP_PAGE);
-
-    const scripts = [
-      ...new Set(
-        [...html.matchAll(/https:\/\/cdn\.mapgenie\.io\/js\/[^"']+\.js/g)].map((m) => m[0])
-      ),
-    ].sort();
+    const pages = {};
+    const allScripts = new Set();
+    for (const [name, url] of PAGES) {
+      const html = await fetchWithRetry(url);
+      const scripts = html ? extractScripts(html) : [];
+      pages[name] = scripts;
+      for (const script of scripts) allScripts.add(script);
+      if (!html) console.log(`warn: empty HTML for ${name} (${url})`);
+    }
 
     let sitemapXml = "";
     for (let attempt = 0; attempt < 4; attempt++) {
-      sitemapXml = await page.evaluate(async (url) => {
-        try {
-          return await (await fetch(url)).text();
-        } catch {
-          return "";
-        }
-      }, SITEMAP_URL);
+      sitemapXml = await pageFetch(SITEMAP_URL);
       if (sitemapXml.includes("<urlset") || sitemapXml.includes("<sitemapindex")) {
         break;
       }
@@ -128,32 +169,31 @@ const collect = async () => {
     }
     if (!sitemapXml) throw new Error("sitemap.xml did not return XML");
 
-    const mapBundle = scripts.find((url) => /\/map\.[0-9a-f]+\.js$/i.test(url));
-    let hints = { handlers: [], switches: [], keys: [] };
-    if (mapBundle) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const js = await page.evaluate(async (url) => {
-          try {
-            const response = await fetch(url);
-            const text = await response.text();
-            return response.ok && text.length > 10000 ? text : "";
-          } catch {
-            return "";
-          }
-        }, mapBundle);
-        if (js) {
-          hints = extractHints(js);
-          break;
-        }
-        await sleep(4000);
-      }
+    const handlers = new Set();
+    const switches = new Set();
+    const keys = new Set();
+    const fetched = [];
+
+    for (const script of [...allScripts].sort()) {
+      const js = await fetchWithRetry(script, 2);
+      if (!js || js.length < 2000 || !/function|=>/.test(js)) continue;
+      fetched.push(script);
+      const hints = extractHints(js);
+      hints.handlers.forEach((item) => handlers.add(item));
+      hints.switches.forEach((item) => switches.add(item));
+      hints.keys.forEach((item) => keys.add(item));
     }
 
     return {
       sitemap: parseSitemap(sitemapXml),
-      scripts,
-      hints,
-      mapBundle: mapBundle ?? "",
+      pages,
+      scripts: [...allScripts].sort(),
+      fetched,
+      hints: {
+        handlers: [...handlers].sort(),
+        switches: [...switches].sort(),
+        keys: [...keys].sort(),
+      },
     };
   } finally {
     await browser.close();
@@ -165,6 +205,19 @@ const diffList = (before, after) => ({
   removed: before.filter((item) => !after.includes(item)),
 });
 
+const classify = (url) => {
+  let path;
+  try {
+    path = new URL(url).pathname.split("/").filter(Boolean);
+  } catch {
+    return "other";
+  }
+  if (path.length === 0) return "other";
+  if (path.includes("maps")) return "map";
+  if (path.length === 1) return "game";
+  return "page";
+};
+
 // ---------------------------------------------------------------- main
 
 const collected = await collect();
@@ -174,19 +227,21 @@ const state = existsSync(STATE_FILE)
   : null;
 
 const current = {
+  version: STATE_VERSION,
   updatedAt: new Date().toISOString(),
   sitemap: collected.sitemap,
+  pages: collected.pages,
   scripts: collected.scripts,
   hints: collected.hints,
 };
 
-const stateContent = `${JSON.stringify(current, null, 1)}\n`;
-writeFileSync(STATE_FILE, stateContent, "utf8");
+writeFileSync(STATE_FILE, `${JSON.stringify(current, null, 1)}\n`, "utf8");
 
-if (!state) {
+if (!state || state.version !== STATE_VERSION) {
   console.log(
     `Baseline recorded: ${Object.keys(collected.sitemap).length} sitemap URLs, ` +
-      `${collected.scripts.length} scripts, ` +
+      `${collected.scripts.length} own scripts on ${Object.keys(collected.pages).length} pages ` +
+      `(${collected.fetched.length} fetched), ` +
       `${collected.hints.handlers.length} handlers, ` +
       `${collected.hints.switches.length} switches, ` +
       `${collected.hints.keys.length} keys.`
@@ -201,22 +256,32 @@ if (!state) {
 const lines = [];
 const section = (title) => lines.push("", `### ${title}`, "");
 
-// Bundle hashes.
-const scriptsDiff = diffList(state.scripts ?? [], collected.scripts ?? []);
-const bundlesChanged =
-  scriptsDiff.added.length > 0 || scriptsDiff.removed.length > 0;
-
-if (bundlesChanged) {
-  section("Бандлы карты изменились (деплой сайта)");
-  for (const url of scriptsDiff.added) lines.push(`- новый: \`${url}\``);
-  for (const url of scriptsDiff.removed) lines.push(`- исчез: \`${url}\``);
+// Bundles per page.
+const beforePages = state.pages ?? {};
+const afterPages = collected.pages ?? {};
+const pagesChanged = [];
+for (const [name, url] of PAGES) {
+  const diff = diffList(beforePages[name] ?? [], afterPages[name] ?? []);
+  if (diff.added.length || diff.removed.length) {
+    pagesChanged.push({ name, url, diff });
+  }
 }
 
-// Hints in the map bundle.
-const before = state.hints ?? { handlers: [], switches: [], keys: [] };
-const handlers = diffList(before.handlers ?? [], collected.hints.handlers);
-const switches = diffList(before.switches ?? [], collected.hints.switches);
-const keys = diffList(before.keys ?? [], collected.hints.keys);
+if (pagesChanged.length) {
+  section("JS-бандлы сайта изменились (деплой)");
+  for (const { name, url, diff } of pagesChanged) {
+    lines.push(`**${name}** — ${url}`);
+    for (const item of diff.added) lines.push(`- новый: \`${item}\``);
+    for (const item of diff.removed) lines.push(`- исчез: \`${item}\``);
+    lines.push("");
+  }
+}
+
+// Hints from all bundles.
+const beforeHints = state.hints ?? { handlers: [], switches: [], keys: [] };
+const handlers = diffList(beforeHints.handlers ?? [], collected.hints.handlers);
+const switches = diffList(beforeHints.switches ?? [], collected.hints.switches);
+const keys = diffList(beforeHints.keys ?? [], collected.hints.keys);
 
 if (handlers.added.length || handlers.removed.length) {
   section("Обработчики настроек/функций (onChange*)");
@@ -250,18 +315,29 @@ if (newUrls.length || goneUrls.length || changedUrls.length) {
     `Sitemap: новых ${newUrls.length}, изменено ${changedUrls.length}, исчезло ${goneUrls.length}`
   );
   if (newUrls.length) {
-    lines.push("**Новые страницы:**", "");
-    for (const url of newUrls.slice(0, 40)) {
-      lines.push(`- ${url} (lastmod ${afterSite[url] || "—"})`);
+    const groups = { game: [], map: [], page: [], other: [] };
+    for (const url of newUrls) groups[classify(url)].push(url);
+    const titles = {
+      game: "новые игры",
+      map: "новые карты",
+      page: "прочие страницы",
+      other: "прочее",
+    };
+    for (const key of ["game", "map", "page", "other"]) {
+      if (!groups[key].length) continue;
+      lines.push(`**Новые URL — ${titles[key]} (${groups[key].length}):**`, "");
+      for (const url of groups[key].slice(0, 25)) {
+        lines.push(`- ${url} (lastmod ${afterSite[url] || "—"})`);
+      }
+      if (groups[key].length > 25) lines.push(`- … и ещё ${groups[key].length - 25}`);
+      lines.push("");
     }
-    if (newUrls.length > 40) lines.push(`- … и ещё ${newUrls.length - 40}`);
-    lines.push("");
   }
   if (changedUrls.length) {
-    lines.push("**Изменённые последними:**", "");
+    lines.push(`**Изменённые страницы (${changedUrls.length}):**`, "");
     const recent = changedUrls
       .sort((a, b) => String(afterSite[b]).localeCompare(String(afterSite[a])))
-      .slice(0, 30);
+      .slice(0, 25);
     for (const url of recent) {
       lines.push(`- ${url}: ${beforeSite[url] || "—"} → ${afterSite[url] || "—"}`);
     }
@@ -274,7 +350,7 @@ if (newUrls.length || goneUrls.length || changedUrls.length) {
   }
 }
 
-const changed = bundlesChanged || lines.length > 0;
+const changed = pagesChanged.length > 0 || lines.length > 0;
 
 if (!changed) {
   console.log("No changes.");
@@ -287,8 +363,8 @@ if (!changed) {
 const report = [
   `## Мониторинг mapgenie.io — ${new Date().toISOString()}`,
   "",
-  `Проверена карта: ${MAP_PAGE}`,
-  `Бандл карты: \`${collected.mapBundle || "—"}\``,
+  `Страницы: ${PAGES.map(([name, url]) => `${name} (${url})`).join(", ")}`,
+  `Проверено бандлов: ${collected.scripts.length}, из них прочитано: ${collected.fetched.length}`,
   ...lines,
   "",
   "_Подробности — в коммите `tools/site-monitor-state.json`._",
