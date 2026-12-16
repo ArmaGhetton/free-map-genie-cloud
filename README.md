@@ -273,9 +273,11 @@ you look at your own data.
 ### Site monitor
 
 `.github/workflows/site-monitor.yml` checks mapgenie.io every day at 06:17 UTC
-(and on demand): `sitemap.xml` for new and changed pages, the map page's JS
-bundles for a new hash, and the map bundle for new `onChange*` handlers,
-settings switches and `mg:...` storage keys. The state lives in
+(and on demand): `sitemap.xml` for new games, maps and changed pages, and the
+site's own JS bundles (map, maplibre, vendor — ads and analytics are ignored)
+loaded by the home, game, map, FAQ and membership pages. A new bundle hash means
+the site deployed new code; the bundle text is scanned for new `onChange*`
+handlers, settings switches and `mg:...` storage keys. The state lives in
 `tools/site-monitor-state.json`; on changes the workflow commits the new state,
 posts a report into the `site-monitor` issue (or opens one) and adds it to the
 run summary. Run `node tools/site-monitor.mjs` locally to check right away.
