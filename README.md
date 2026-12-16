@@ -270,6 +270,16 @@ When something breaks, check `e2e/tests/anonymous.spec.ts` output first: it
 tells you whether the site itself changed (map boots, markers, popup) before
 you look at your own data.
 
+### Site monitor
+
+`.github/workflows/site-monitor.yml` checks mapgenie.io every day at 06:17 UTC
+(and on demand): `sitemap.xml` for new and changed pages, the map page's JS
+bundles for a new hash, and the map bundle for new `onChange*` handlers,
+settings switches and `mg:...` storage keys. The state lives in
+`tools/site-monitor-state.json`; on changes the workflow commits the new state,
+posts a report into the `site-monitor` issue (or opens one) and adds it to the
+run summary. Run `node tools/site-monitor.mjs` locally to check right away.
+
 ## How Pro maps get their markers
 
 MapGenie strips premium-map markers from its own API for accounts without a
