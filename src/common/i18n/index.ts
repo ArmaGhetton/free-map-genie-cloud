@@ -198,7 +198,6 @@ const en = {
   "cloud.hint":
     "Your data is already backed up to the cloud automatically on this device. Link a Google or email account only if you want to access it from another device too.",
 
-  "settings.rememberCategoryFilters": "Remember Category Filters",
   "massMark.confirm":
     "Mark every location in the \"{category}\" filter as found? Total: {count}.",
   "massMark.unmarkAccept": "Remove marks",
@@ -217,6 +216,8 @@ const en = {
   "massMark.done": "Filter \"{category}\". Marked: {count}.",
   "massMark.failed": "Stopped at {done} of {total} — \"{category}\" filter.",
   "settings.hideFoundLocations": "Hide found locations",
+  "settings.hideFoundLocationsNote":
+    "Remembered after reloading the map — unlike the site's own Hide found switch.",
   "settings.groupTitle": "Free Map Genie Cloud",
   "status.title": "Status and diagnostics",
   "status.subtitle":
@@ -531,7 +532,6 @@ const ru: Record<MessageKey, string> = {
   "cloud.hint":
     "Данные уже автоматически копируются в облако на этом устройстве. Привязывайте Google или почту, только если хотите открывать их и на другом устройстве.",
 
-  "settings.rememberCategoryFilters": "Запоминать фильтры категорий",
   "massMark.confirm":
     "Отметить все локации фильтра «{category}» как найденные? Всего: {count}.",
   "massMark.accept": "Отметить как найденные",
@@ -550,6 +550,8 @@ const ru: Record<MessageKey, string> = {
   "massMark.done": "Фильтр «{category}». Отмечено отметок: {count}.",
   "massMark.failed": "Остановлено на {done} из {total} — фильтр «{category}».",
   "settings.hideFoundLocations": "Скрыть найденные места",
+  "settings.hideFoundLocationsNote":
+    "Запоминается после перезагрузки карты — в отличие от Hide found сайта.",
   "settings.groupTitle": "Free Map Genie Cloud",
   "status.title": "Статус и диагностика",
   "status.subtitle":

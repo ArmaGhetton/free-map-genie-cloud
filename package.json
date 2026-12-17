@@ -2,7 +2,7 @@
   "name": "fmg",
   "description": "MapGenie Atlas: PRO-функции карт бесплатно — закладки, массовая отметка, история и бэкап.",
   "private": true,
-  "version": "4.5.0",
+  "version": "4.5.1",
   "author": "ArmaGhetton",
   "homepage": "https://github.com/ArmaGhetton/mapgenie-atlas",
   "type": "module",

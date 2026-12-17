@@ -25,16 +25,51 @@ export const fetchHistoryAsync = createAppAsyncThunk<
   return services.backend.getHistory(100);
 });
 
+/**
+ * Shows an undone entry on the map. A mark is applied live through the page
+ * script (no reload, no network); notes, presets and anything else still need
+ * the page to reload because their markers live only in the page's own state.
+ */
+const applyUndoToMap = async (
+  entry: HistoryEntryModel | null | undefined,
+  applyFoundChange: (locationId: number, found: boolean) => Promise<boolean>,
+  reloadTabs: () => Promise<void>
+) => {
+  if (entry?.action === "location.set") {
+    const { locationId, found } = entry.payload as {
+      locationId: number;
+      found: boolean;
+    };
+
+    try {
+      if (await applyFoundChange(locationId, !found)) return;
+    } catch (error) {
+      logger.warn("Could not apply the undo to the live map.", error);
+    }
+  }
+
+  await reloadTabs();
+};
+
 export const undoHistoryAsync = createAppAsyncThunk<
   boolean,
   number
 >("history/undo", async (entryId, { dispatch, extra: { services } }) => {
   try {
+    const entries = await services.backend.getHistory(100);
+    const entry = entries.find((item) => item.id === entryId);
     const undone = await services.backend.undoHistory(entryId);
     await dispatch(fetchHistoryAsync());
-    // The map keeps its own copy of found locations, so it has to reload to
-    // show the rollback; without this the marks stayed as they were.
-    await services.background.reloadMapgenieTabs();
+
+    if (undone) {
+      await applyUndoToMap(
+        entry,
+        (locationId, found) =>
+          services.page.applyFoundChange(locationId, found),
+        () => services.background.reloadMapgenieTabs()
+      );
+    }
+
     return undone;
   } catch (error) {
     toastr.error(t("toast.error"), t("history.undoFailed"));
@@ -50,7 +85,16 @@ export const undoLastAsync = createAppAsyncThunk<
   try {
     const entry = await services.backend.undoLastHistory();
     await dispatch(fetchHistoryAsync());
-    await services.background.reloadMapgenieTabs();
+
+    if (entry) {
+      await applyUndoToMap(
+        entry,
+        (locationId, found) =>
+          services.page.applyFoundChange(locationId, found),
+        () => services.background.reloadMapgenieTabs()
+      );
+    }
+
     return entry ?? null;
   } catch (error) {
     toastr.error(t("toast.error"), t("history.undoFailed"));

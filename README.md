@@ -90,13 +90,13 @@ Our switches live in the map's own Settings panel, under a **Free Map Genie
 Cloud** heading that separates them from the site's settings:
 
 - **Hide found locations** — hides the marks you already found and leaves only
-  the unfound ones; remembered per game.
+  the unfound ones; remembered per game, so it survives a map reload — unlike
+  the site's own Hide found switch, which resets on reload.
 - **Middle click marks the whole filter** — a middle click on a category filter
   marks every location in it as found. A second click (or Shift + click)
   removes the marks. Can be turned off if you do not want it.
 - **Show notes on load** — opens the notes layer automatically after the map
   loads.
-- **Remember category filters** — keeps the category filters between visits.
 
 ### History
 
@@ -104,6 +104,10 @@ The **History** tab keeps a compact log of what changed: marks, notes and
 presets, grouped by day. Any entry can be undone, **Undo last action** reverts
 the most recent one, and the log can be cleared. Clicking the icon of a mark
 centres the map on it and highlights the marker for a moment.
+
+Undoing a mark updates the map live — the marker, counters and progress change
+without reloading the tab. Undoing a note or a preset reloads the map tab,
+because those markers live only in the page's own state.
 
 ### Status
 
@@ -269,18 +273,6 @@ git cherry-pick <sha>
 When something breaks, check `e2e/tests/anonymous.spec.ts` output first: it
 tells you whether the site itself changed (map boots, markers, popup) before
 you look at your own data.
-
-### Site monitor
-
-`.github/workflows/site-monitor.yml` checks mapgenie.io every day at 06:17 UTC
-(and on demand): `sitemap.xml` for new games, maps and changed pages, and the
-site's own JS bundles (map, maplibre, vendor — ads and analytics are ignored)
-loaded by the home, game, map, FAQ and membership pages. A new bundle hash means
-the site deployed new code; the bundle text is scanned for new `onChange*`
-handlers, settings switches and `mg:...` storage keys. The state lives in
-`tools/site-monitor-state.json`; on changes the workflow commits the new state,
-posts a report into the `site-monitor` issue (or opens one) and adds it to the
-run summary. Run `node tools/site-monitor.mjs` locally to check right away.
 
 ## How Pro maps get their markers
 

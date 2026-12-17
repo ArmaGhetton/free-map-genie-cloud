@@ -56,7 +56,12 @@ export const Setting = (props: Setting.Props) => {
         }
       }}
     >
-      <span className={style.label}>{props.setting.label}</span>
+      <span className={style.text}>
+        <span className={style.label}>{props.setting.label}</span>
+        {props.setting.note ? (
+          <span className={style.note}>{props.setting.note}</span>
+        ) : null}
+      </span>
 
       {/* Own box instead of Bootstrap's ::after: the site theme overrides that
           rule, so the tick never appeared even though the setting worked. */}

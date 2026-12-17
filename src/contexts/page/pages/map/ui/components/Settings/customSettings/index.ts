@@ -3,7 +3,6 @@ import { MassMarkSetting } from "./settings/massMarkEnabled";
 import { RememberToggleInteriorsOverlaySetting } from "./settings/rememberToggleInteriorsOverlay";
 import { RememberTagFiltersSetting } from "./settings/rememberTagFilters";
 import { SwapTileCoordinatesSetting } from "./settings/swapTileCoordinates";
-import { RememberCategoryFiltersSetting } from "./settings/rememberCategoryFilters";
 import { ShowNotesOnLoadSetting } from "./settings/showNotesOnLoad";
 
 import type { CustomSetting } from "./customSetting";
@@ -18,8 +17,6 @@ export class CustomSettings {
     new RememberToggleInteriorsOverlaySetting();
   public readonly rememberTagFilters = new RememberTagFiltersSetting();
   public readonly swapTileCoordinates = new SwapTileCoordinatesSetting();
-  public readonly rememberCategoryFilters =
-    new RememberCategoryFiltersSetting();
 
   public get all(): CustomSetting[] {
     return Object.values(this);

@@ -231,6 +231,36 @@ export class PageService {
     return "pong";
   }
 
+  /**
+   * Applies an undone mark to the live map without reloading the page: updates
+   * the Redux store (found list, counters, progress) and the MapLibre marker
+   * state. Nothing is sent to MapGenie — the extension's own database already
+   * holds the rolled-back value.
+   */
+  public async applyFoundChange(locationId: number, found: boolean) {
+    const store = window.store;
+    const mapManager = window.mapManager;
+
+    if (!store || !mapManager) return false;
+
+    // The single-location action is deliberate: MapGenie's bulk
+    // MG:USER:MARK_LOCATIONS reducer ADDS to the counter when unmarking,
+    // while MG:USER:MARK_LOCATION decrements it correctly.
+    store.dispatch({
+      type: "MG:USER:MARK_LOCATION",
+      meta: { locationId, found },
+    } as never);
+
+    // MapGenie copies foundLocations in Redux, so window.user.locations (read
+    // by the page restore code) has to be kept in sync by hand.
+    if (window.user) {
+      if (found) window.user.locations[locationId] = true;
+      else delete window.user.locations[locationId];
+    }
+
+    return true;
+  }
+
   /** Technical state of the page scripts, used by the status tab. */
   public async getDiagnostics() {
     const map = window.mapManager?.map;

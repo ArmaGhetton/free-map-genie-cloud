@@ -12,6 +12,11 @@ export class HideFoundLocationsSetting extends CustomSetting {
     return t("settings.hideFoundLocations");
   }
 
+  /** Unlike the site's Hide found, this choice survives a reload. */
+  public get note() {
+    return t("settings.hideFoundLocationsNote");
+  }
+
   private setting!: StorageEntry<boolean>;
 
   public get enabled() {

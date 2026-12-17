@@ -12,6 +12,11 @@ const GLOBALS_TIMEOUT = 120000;
 export abstract class CustomSetting {
   public abstract readonly label: string;
 
+  /** Optional short explanation shown under the label. */
+  public get note(): string | null {
+    return null;
+  }
+
   public abstract get enabled(): boolean;
 
   private _loaded = false;

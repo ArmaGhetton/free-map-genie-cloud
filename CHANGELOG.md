@@ -12,6 +12,19 @@ history stays readable here; the authoritative notes for those releases live in
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-17
+
+### Changed
+
+- **Undo a mark without reloading the map**: History now flips the marker,
+  counters and category progress live through the page script. Undoing notes
+  and presets still reloads the map tab, because their markers live only in
+  the page's own state.
+- MapGenie now ships its own PRO **Remember categories** switch (on by default,
+  saves the category filters between reloads), so our duplicate switch was
+  removed. **Hide found locations** stays and now carries a note that it is
+  remembered after a reload — unlike the site's Hide found, which resets.
+
 ## [4.5.0] - 2026-12-15
 
 ### Added
@@ -392,7 +405,8 @@ history stays readable here; the authoritative notes for those releases live in
 - The popup recognises the signed-in account instead of showing
   "User not logged in."
 
-[Unreleased]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.5.0...HEAD
+[Unreleased]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.5.1...HEAD
+[4.5.1]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/ArmaGhetton/mapgenie-atlas/compare/v4.2.0...v4.3.0
