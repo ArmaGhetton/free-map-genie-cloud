@@ -42,3 +42,4 @@ ci-results/
 release-assets/*.zip
 release-assets/*.xpi
 site-monitor-report.md
+.tmp-build/
